@@ -96,15 +96,15 @@ data object BoostersFeature : TooltipFeature() {
             append("Boosters")
         }
 
-        originalMerger.add(SpacerLine(height = 3))
+        originalMerger.add(SpacerLine(height = 2))
         originalMerger.add(ComponentLike(headerComponent, ComponentAlignment.Center, lines = true))
-        originalMerger.add(SpacerLine(height = 4))
+        originalMerger.add(SpacerLine(height = 1))
 
         originalMerger.add(BoostersSlotLine(parsedSlots))
 
-        originalMerger.add(SpacerLine(height = 4))
+        originalMerger.add(SpacerLine(height = 1))
         originalMerger.add(SeparatorRenderer)
-        originalMerger.add(SpacerLine(height = 3))
+        originalMerger.add(SpacerLine(height = 2))
 
         Result.modified
     }
@@ -114,7 +114,7 @@ data object BoostersFeature : TooltipFeature() {
     data class BoostersSlotLine(val slots: List<ParsedSlot>) : ExtractableTooltipLine {
         private val slotSize = 26
         private val xSpacing = 3
-        private val ySpacing = 3
+        private val ySpacing = 2
         private val columns = 6
         private val chunks = slots.chunked(columns)
 

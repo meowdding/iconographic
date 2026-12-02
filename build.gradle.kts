@@ -1,6 +1,3 @@
-import jdk.jfr.internal.JVM.exclude
-import jdk.jfr.internal.JVM.include
-import org.gradle.declarative.dsl.schema.FqName.Empty.packageName
 import java.io.ByteArrayOutputStream
 
 plugins {
@@ -98,6 +95,7 @@ tasks.processResources {
         "minecraft_range" to range,
         "fabric_lang_kotlin" to versionedCatalog.versions["fabric.language.kotlin"],
         "sbapi" to versionedCatalog.versions["skyblockapi"],
+        "mlib" to versionedCatalog.versions["meowdding.lib"],
         "rconfigkt" to versionedCatalog.versions["resourceful.config.kotlin"],
         "rconfig" to versionedCatalog.versions["resourceful.config"],
     )
@@ -129,6 +127,8 @@ dependencies {
 
     implementation(libs.meowdding.ktmodules)
     ksp(libs.meowdding.ktmodules)
+    implementation(libs.meowdding.ktcodecs)
+    ksp(libs.meowdding.ktcodecs)
 
     "api"(versionedCatalog["skyblockapi"]) {
         capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${stonecutter.current.version}") }

@@ -23,7 +23,6 @@ import net.minecraft.network.chat.MutableComponent
 import net.minecraft.util.ARGB
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.data.SkyBlockRarity
-import tech.thatgravyboat.skyblockapi.api.datatype.DataType
 import tech.thatgravyboat.skyblockapi.api.datatype.DataTypes
 import tech.thatgravyboat.skyblockapi.api.datatype.defaults.GemstoneQuality
 import tech.thatgravyboat.skyblockapi.api.datatype.defaults.GemstoneSlot
@@ -151,15 +150,15 @@ data object GemstoneFeature : TooltipFeature() {
             append("Gemstones")
         }
 
-        originalMerger.add(SpacerLine(height = 3))
+        originalMerger.add(SpacerLine(height = 2))
         originalMerger.add(ComponentLike(headerComponent, ComponentAlignment.Center, lines = true))
-        originalMerger.add(SpacerLine(height = 4))
+        originalMerger.add(SpacerLine(height = 1))
 
         originalMerger.add(GemstoneSlotsLine(itemSlots))
 
-        originalMerger.add(SpacerLine(height = 4))
+        originalMerger.add(SpacerLine(height = 1))
         originalMerger.add(SeparatorRenderer)
-        originalMerger.add(SpacerLine(height = 3))
+        originalMerger.add(SpacerLine(height = 2))
 
         Result.modified
     }
@@ -181,7 +180,7 @@ data object GemstoneFeature : TooltipFeature() {
     data class GemstoneSlotsLine(val visualSlots: List<VisualGemstoneSlot>) : ExtractableTooltipLine {
         private val slotSize = 26
         private val xSpacing = 3
-        private val ySpacing = 3
+        private val ySpacing = 2
         private val columns = 6
         private val chunks = visualSlots.chunked(columns)
 

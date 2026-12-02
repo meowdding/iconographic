@@ -1,16 +1,17 @@
 package me.owdding.iconographic
 
 import com.teamresourceful.resourcefulconfig.api.client.ResourcefulConfigScreen
+import com.teamresourceful.resourcefulconfig.api.client.ResourcefulConfigUI
 import com.teamresourceful.resourcefulconfig.api.loader.Configurator
 import me.owdding.iconographic.TooltipInformation.Companion.toInformation
 import me.owdding.iconographic.api.ImcHandler
 import me.owdding.iconographic.config.Config
+import me.owdding.iconographic.config.GradientColorOption
 import me.owdding.iconographic.features.ConfigPreviewScreen
 import me.owdding.iconographic.generated.BuildInfo
 import me.owdding.iconographic.generated.IconographicApiDebug
 import me.owdding.iconographic.generated.IconographicModules
 import me.owdding.iconographic.generated.IconographicTooltipFeatures
-import me.owdding.iconographic.lines.SpacerLine
 import me.owdding.iconographic.render.TooltipHeader
 import me.owdding.iconographic.system.CustomTooltip
 import me.owdding.iconographic.system.IconographicTooltipComponent
@@ -74,6 +75,8 @@ object Iconographic : ClientModInitializer, MeowddingLogger by MeowddingLogger.a
         info("Loaded Iconographic!")
 
         ImcHandler.setup()
+
+        ResourcefulConfigUI.registerElementRenderer(GradientColorOption.ID, ::GradientColorOption)
 
         IconographicModules.init { SkyBlockAPI.eventBus.register(it) }
 

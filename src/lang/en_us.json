@@ -96,6 +96,10 @@
           "@value": "Category",
           "desc": "Adds the item's category as tag."
         },
+        "categoryModifier": {
+          "@value": "Category Modifier",
+          "desc": "Adds the item's category modifier into the category line, e.g.: \"Dungeon\", \"Slayer\""
+        },
         "stars": {
           "@value": "Stars",
           "desc": "Adds the item's stars to the tags."
@@ -115,10 +119,6 @@
         "shardId": {
           "@value": "Shard ID",
           "desc": "Adds a separate tag for a Shard's ID."
-        },
-        "dungeonized": {
-          "@value": "Dungeonized Tag",
-          "desc": "Adds a separate tag if an Item is dungeonized."
         },
         "pets": {
           "@value": "Pet Specific Tags",
@@ -255,6 +255,33 @@
         "stackingProgress": {
           "@value": "Stacking Progress",
           "desc": "Enables showing the progress of stacking enchantments"
+        },
+        "ultimateEnchantmentColor": {
+          "@value": "Ultimate Name Color",
+          "desc": "The color of the ultimate enchantment text/background, depending on \"Name Background\""
+        },
+        "normalEnchantmentColor": {
+          "@value": "Normal Name Color",
+          "desc": "The color of normal enchantment text/background, depending on \"Name Background\""
+        },
+        "lockedEnchantmentLevelColor": {
+          "@value": "Locked Level Color",
+          "desc": "The color of the background of the level when the enchantment isn't unlocked."
+        },
+        "normalEnchantmentLevelColor": {
+          "@value": "Normal Level Color",
+          "desc": "The color of the background of the level when the enchantment is unlocked but not maxed."
+        },
+        "maxEnchantmentLevelColor": {
+          "@value": "Max Level Color",
+          "desc": "The color of the background of the level when the enchantment is maxed."
+        }
+      },
+      "farming": {
+        "@value": "Farming Config",
+        "toolLevelBar": {
+          "@value": "Farming Tool Level Bar",
+          "desc": "Replaces the hypixel level bar with a custom version, also displays overclockers applied."
         }
       }
     },

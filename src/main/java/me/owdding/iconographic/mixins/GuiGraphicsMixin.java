@@ -6,8 +6,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import me.owdding.iconographic.Iconographic;
-import me.owdding.iconographic.Keybinds;
 import me.owdding.iconographic.config.Config;
+import me.owdding.iconographic.config.Keybinds;
 import me.owdding.iconographic.config.NonSkyBlockItemMode;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,7 +29,8 @@ import static tech.thatgravyboat.skyblockapi.utils.extentions.ItemStackExtension
 public class GuiGraphicsMixin {
 
     @ModifyVariable(
-        method = "setTooltipForNextFrameInternal*",
+        //~ if >= 26.3 'Z)V' -> 'ZZ)V'
+        method = "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZZ)V",
         at = @At("HEAD"),
         argsOnly = true
     )
