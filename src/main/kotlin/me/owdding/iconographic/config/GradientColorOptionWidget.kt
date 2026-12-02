@@ -24,7 +24,6 @@ import earth.terrarium.olympus.client.utils.ListenableState
 import me.owdding.iconographic.Iconographic
 import me.owdding.iconographic.config.categories.visuals.VisualsConfig
 import me.owdding.iconographic.generated.IconographicCodecs
-import me.owdding.iconographic.utils.extensions.rightPad
 import me.owdding.ktcodecs.GenerateCodec
 import me.owdding.lib.builder.LayoutFactory
 import me.owdding.lib.rendering.GuiRenderTypes.animatedGradient
@@ -124,13 +123,30 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
         McClient.setScreen(PresetsOverlay(this))
     }
 
-    private class PresetsOverlay(private val widget: GradientColorOptionWidget) : OverlayScreen(McScreen.self!!), CloseableScreen {
+    class PresetsOverlay(
+        private val getter: Supplier<OptionState>,
+        private val setter: Consumer<OptionState>,
+        private val parentX: Int,
+        private val parentY: Int,
+        private val parentWidth: Int,
+        private val parentHeight: Int,
+    ) : OverlayScreen(McScreen.self!!), CloseableScreen {
+
+        constructor(widget: GradientColorOptionWidget) : this(
+            getter = widget.getter,
+            setter = widget.setter,
+            parentX = widget.x,
+            parentY = widget.y,
+            parentWidth = widget.width,
+            parentHeight = widget.height,
+        )
+
         private val provider = Colors()
-        private val data get() = widget.getter.get()
+        private val data get() = getter.get()
 
         private var currentColor: Int = 0
         private val colorState: HsbState = HsbState(HsbColor.fromRgb(data.colors.getOrElse(0) { TextColor.WHITE })) { color: HsbColor ->
-            widget.setter.accept(
+            setter.accept(
                 data.apply {
                     if (colors.isEmpty()) {
                         colors.add(color.toRgba())
@@ -144,10 +160,10 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             )
         }
         private val direction: ListenableState<GradientDirection> = ListenableState.of(data.direction).apply {
-            registerListener { widget.setter.accept(data.apply { this.direction = it }) }
+            registerListener { setter.accept(data.apply { this.direction = it }) }
         }
         private val speed: ListenableState<Int> = ListenableState.of(data.speed).apply {
-            registerListener { widget.setter.accept(data.apply { this.speed = it }) }
+            registerListener { setter.accept(data.apply { this.speed = it }) }
         }
         private val presetType: ListenableState<PresetType> = ListenableState.of(if (VisualsConfig.skyBlockColor) PresetType.SKYBLOCK_COLORS else PresetType.MC_COLORS)
 
@@ -208,7 +224,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                                 }
                                 withCallback {
                                     if (data.colors.isNotEmpty()) {
-                                        widget.setter.accept(
+                                        setter.accept(
                                             data.apply {
                                                 colors.removeAt(currentColor.coerceAtMost(colors.size - 1))
                                                 currentColor = currentColor.coerceAtMost(data.colors.size - 1).coerceAtLeast(0)
@@ -263,7 +279,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
 
                     widget(
                         PresetGridWidget({ presetType.get().colors }) { presetColors, isShift ->
-                            widget.setter.accept(
+                            setter.accept(
                                 data.apply {
                                     val presetColors = presetColors.toMutableList().apply {
                                         if (last() == first() && this.size > 1) removeLast()
@@ -293,11 +309,11 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             val windowWidth = this.rectangle.width()
             val windowHeight = this.rectangle.height()
 
-            val targetX = this.widget.x.coerceAtMost(windowWidth - layout.width - PADDING * 2)
-            val targetY = if (this.widget.y + this.widget.getHeight() + SPACING + layout.height + PADDING * 2 > windowHeight) {
-                this.widget.y - layout.height - PADDING - 2 - SPACING
+            val targetX = this.parentX.coerceAtMost(windowWidth - layout.width - PADDING * 2)
+            val targetY = if (this.parentY + this.parentHeight + SPACING + layout.height + PADDING * 2 > windowHeight) {
+                this.parentY - layout.height - PADDING - 2 - SPACING
             } else {
-                this.widget.y + this.widget.getHeight() + SPACING
+                this.parentY + this.parentHeight + SPACING
             }
 
             layout.setPosition(targetX, targetY + PADDING)

@@ -5,17 +5,28 @@ import com.teamresourceful.resourcefulconfig.api.types.info.Translatable
 import earth.terrarium.olympus.client.components.Widgets
 import earth.terrarium.olympus.client.components.renderers.WidgetRenderers
 import me.owdding.iconographic.config.AutoTranslated
+import me.owdding.iconographic.config.GradientColorOptionWidget
 import me.owdding.iconographic.config.categories.visuals.VisualsConfig
-import me.owdding.iconographic.config.categories.visuals.VisualsConfig.alignedStats
-import me.owdding.iconographic.config.categories.visuals.VisualsConfig.colorStatName
-import me.owdding.iconographic.config.categories.visuals.VisualsConfig.extraStatsDisplay
 import me.owdding.lib.builder.LayoutBuilder
+import me.owdding.lib.rendering.GuiRenderTypes.animatedGradient
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
-import net.minecraft.nbt.*
+import net.minecraft.nbt.ByteArrayTag
+import net.minecraft.nbt.ByteTag
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.DoubleTag
+import net.minecraft.nbt.FloatTag
+import net.minecraft.nbt.IntArrayTag
+import net.minecraft.nbt.IntTag
+import net.minecraft.nbt.ListTag
+import net.minecraft.nbt.LongArrayTag
+import net.minecraft.nbt.LongTag
+import net.minecraft.nbt.ShortTag
+import net.minecraft.nbt.StringTag
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.CustomData
+import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McFont
 import tech.thatgravyboat.skyblockapi.helpers.McScreen
 import tech.thatgravyboat.skyblockapi.utils.builders.ItemBuilder
@@ -81,14 +92,16 @@ data class PreviewBuilder(val list: MutableList<ConfigPreviewSection> = mutableL
     }
 
     inline fun statsSection(init: TooltipBuilder.() -> Unit) {
-        list.add(SectionBuilder(Text.of("Stats")) {
-            options {
-                toggle(VisualsConfig, VisualsConfig::alignedStats)
-                toggle(VisualsConfig, VisualsConfig::colorStatName)
-                enum(VisualsConfig, VisualsConfig::extraStatsDisplay)
-            }
-            lore(init)
-        })
+        list.add(
+            SectionBuilder(Text.of("Stats")) {
+                options {
+                    toggle(VisualsConfig, VisualsConfig::alignedStats)
+                    toggle(VisualsConfig, VisualsConfig::colorStatName)
+                    enum(VisualsConfig, VisualsConfig::extraStatsDisplay)
+                }
+                lore(init)
+            },
+        )
     }
 }
 
@@ -183,8 +196,8 @@ data class OptionsBuilder(val options: MutableList<ConfigOption> = mutableListOf
             BooleanOption(
                 property::set,
                 property::get,
-                Component.translatable(name),
-                Component.translatable("$name.desc"),
+                Text.translatable(name),
+                Text.translatable("$name.desc"),
             ),
         )
     }
@@ -196,8 +209,20 @@ data class OptionsBuilder(val options: MutableList<ConfigOption> = mutableListOf
                 property.get(),
                 property::set,
                 property::get,
-                Component.translatable(name),
-                Component.translatable("$name.desc"),
+                Text.translatable(name),
+                Text.translatable("$name.desc"),
+            ),
+        )
+    }
+
+    fun <Owner : AutoTranslated> gradientColor(owner: Owner, property: KMutableProperty0<GradientColorOptionWidget.OptionState>) {
+        val name = owner.createKey(property.name)
+        options.add(
+            GradientColorOption(
+                property::set,
+                property::get,
+                Text.translatable(name),
+                Text.translatable("$name.desc"),
             ),
         )
     }
@@ -317,6 +342,68 @@ data class EnumOption<T : Enum<T>>(
     private fun <T : Enum<T>> T.toComponent(): Component = when (this) {
         is Translatable -> Component.translatable(this.translationKey)
         else -> Component.literal(this.name.toTitleCase())
+    }
+}
+
+data class GradientColorOption(
+    val setter: (GradientColorOptionWidget.OptionState) -> Unit,
+    val getter: () -> GradientColorOptionWidget.OptionState,
+    val name: Component,
+    val description: Component,
+) : ConfigOption {
+    context(layout: LayoutBuilder)
+    override fun visualize() {
+        var buttonX = 0
+        var buttonY = 0
+        var buttonWidth = 10
+        var buttonHeight = McFont.height
+
+        layout.widget(
+            Widgets.button {
+                it.withTexture(null)
+                it.withSize(buttonWidth, buttonHeight)
+                it.withRenderer { graphics, ctx, _ ->
+                    buttonX = ctx.x
+                    buttonY = ctx.y
+                    buttonWidth = name.width + 35
+                    buttonHeight = it.height
+                    it.width = buttonWidth
+
+                    graphics.text(
+                        McFont.self,
+                        Text.of {
+                            append(name)
+                            append(": ")
+                            color = TextColor.GOLD
+                        },
+                        ctx.x,
+                        ctx.y,
+                        -1,
+                        false,
+                    )
+
+                    graphics.animatedGradient(
+                        ctx.x + name.width + 5,
+                        ctx.y,
+                        30,
+                        McFont.height,
+                        getter().speed.toFloat(),
+                        getter().direction
+                    ) { getter().actualColors }
+                }
+                it.withCallback {
+                    McClient.setScreen(GradientColorOptionWidget.PresetsOverlay(getter, setter, buttonX, buttonY, buttonWidth, buttonHeight))
+                }
+                it.setTooltipDelay((-1).seconds.toJavaDuration())
+                it.withTooltip(
+                    Text.of {
+                        color = TextColor.GRAY
+                        append(description)
+                    },
+                )
+            },
+        )
+
     }
 }
 

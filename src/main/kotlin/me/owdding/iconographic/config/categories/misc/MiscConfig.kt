@@ -25,14 +25,14 @@ object MiscConfig : CategoryKt("misc"), AutoTranslated {
     var enchantNameBackground by autoBoolean(false)
     var centerEnchantments by autoBoolean(true)
     var stackingProgress by autoBoolean(true)
-    val ultimateEnchantmentColor by transform(
+    var ultimateEnchantmentColor by transform(
         autoString(GradientColorOptionWidget.OptionState(mutableListOf(DisplayColor.LIGHT_PURPLE)).asJson) {
             this.renderer = GradientColorOption.ID
         },
         { it.asJson },
         { GradientColorOptionWidget.OptionState.fromString(it) },
     )
-    val normalEnchantmentColor by transform(
+    var normalEnchantmentColor by transform(
         autoString(GradientColorOptionWidget.OptionState(mutableListOf(DisplayColor.BLUE)).asJson) {
             this.renderer = GradientColorOption.ID
         },
@@ -40,7 +40,7 @@ object MiscConfig : CategoryKt("misc"), AutoTranslated {
         { GradientColorOptionWidget.OptionState.fromString(it) },
     )
 
-    val lockedEnchantmentLevelColor by transform(
+    var lockedEnchantmentLevelColor by transform(
         autoString(GradientColorOptionWidget.OptionState(mutableListOf(DisplayColor.GRAY)).asJson) {
             this.renderer = GradientColorOption.ID
         },
@@ -48,7 +48,7 @@ object MiscConfig : CategoryKt("misc"), AutoTranslated {
         { GradientColorOptionWidget.OptionState.fromString(it) },
     )
 
-    val normalEnchantmentLevelColor by transform(
+    var normalEnchantmentLevelColor by transform(
         autoString(GradientColorOptionWidget.OptionState(mutableListOf(DisplayColor.BLUE)).asJson) {
             this.renderer = GradientColorOption.ID
         },
@@ -56,7 +56,7 @@ object MiscConfig : CategoryKt("misc"), AutoTranslated {
         { GradientColorOptionWidget.OptionState.fromString(it) },
     )
 
-    val maxEnchantmentLevelColor by transform(
+    var maxEnchantmentLevelColor by transform(
         autoString(GradientColorOptionWidget.OptionState(mutableListOf(DisplayColor.GOLD)).asJson) {
             this.renderer = GradientColorOption.ID
         },

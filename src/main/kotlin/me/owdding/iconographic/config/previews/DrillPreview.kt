@@ -159,6 +159,11 @@ object DrillPreview : ConfigPreviewItem() {
                 toggle(MiscConfig, MiscConfig::enchantNameBackground)
                 toggle(MiscConfig, MiscConfig::centerEnchantments)
                 toggle(MiscConfig, MiscConfig::stackingProgress)
+                gradientColor(MiscConfig, MiscConfig::ultimateEnchantmentColor)
+                gradientColor(MiscConfig, MiscConfig::normalEnchantmentColor)
+                gradientColor(MiscConfig, MiscConfig::lockedEnchantmentLevelColor)
+                gradientColor(MiscConfig, MiscConfig::normalEnchantmentLevelColor)
+                gradientColor(MiscConfig, MiscConfig::maxEnchantmentLevelColor)
             }
             lore {
                 add("Flowstate III") {
