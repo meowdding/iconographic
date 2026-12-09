@@ -89,17 +89,15 @@ data object PetLevel : TooltipFeature() {
         }
 
         if (extractedLines.isNotEmpty()) {
-            var insertIndex = 1
-
-            originalMerger.destination.add(insertIndex++, SpacerLine(height = 3))
-            originalMerger.destination.add(insertIndex++, SeparatorRenderer)
+            originalMerger.destination.add(SpacerLine(height = 3))
+            originalMerger.destination.add(SeparatorRenderer)
 
             for (petLevel in extractedLines) {
-                originalMerger.destination.add(insertIndex++, petLevel)
-                originalMerger.destination.add(insertIndex++, SeparatorRenderer)
+                originalMerger.destination.add(petLevel)
+                originalMerger.destination.add(SeparatorRenderer)
             }
 
-            originalMerger.destination.add(insertIndex, SpacerLine(height = 3))
+            originalMerger.destination.add(SpacerLine(height = 3))
         }
 
         return@withComponentMerger modified.asResult()
