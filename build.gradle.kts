@@ -1,8 +1,12 @@
+import jdk.jfr.internal.JVM.exclude
+import jdk.jfr.internal.JVM.include
+import org.gradle.api.internal.tasks.testing.junit.JUnitTestEventAdapter.className
+import org.gradle.declarative.dsl.schema.FqName.Empty.packageName
 import java.io.ByteArrayOutputStream
 
 plugins {
     id("net.fabricmc.fabric-loom")
-    kotlin("jvm") version "2.3.20"
+    kotlin("jvm") version "2.5.0"
     alias(libs.plugins.ksp)
     alias(libs.plugins.meowdding.auto.mixins)
     alias(libs.plugins.buildconfig)
