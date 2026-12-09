@@ -1,4 +1,4 @@
-# Mod Compatability
+# Mod Compatibility
 
 To have your custom rendered Items/Tooltips also affected by Iconographic, you either need to:
 - Use the setTooltipForNextFrame that provides an ItemStack.
