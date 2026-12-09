@@ -21,9 +21,9 @@ Tired of walls of plain text? Instead, look at beautiful icons, progress bars, p
 You can configure all features to how you like it using the config at `/iconographic` or `/ttt` for short.
 
 
-## Mod Compatability
+## Mod Compatibility
 
-As Minecraft's system is limited, other mods need to add their own Compatability with Iconographic 
+As Minecraft's system is limited, other mods need to add their own compatibility with Iconographic
 to have their Tooltips be rendered with Iconographic applied.
 
 Are you a mod dev trying to add compatability? Read [here](COMPATABILITY.md).
