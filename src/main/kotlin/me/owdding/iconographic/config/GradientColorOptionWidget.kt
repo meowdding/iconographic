@@ -200,9 +200,10 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                     widget(StringOptionWidget(
                         this@PresetsOverlay.colorState.toRgbHexComponent(),
                         { newValue ->
-                            if (newValue.length >= 7) return@StringOptionWidget false
+                            val stripped = newValue.trim().removePrefix("#")
+                            if (stripped.length >= 7) return@StringOptionWidget false
 
-                            val color = newValue.toIntOrNull(16)
+                            val color = stripped.toIntOrNull(16)
                             if (color != null) {
                                 this@PresetsOverlay.colorState.set(HsbColor.fromRgb(color))
                                 return@StringOptionWidget true
@@ -345,7 +346,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             return false
         }
 
-        fun HsbState.toRgbHexComponent(): () -> String = { (this.get().toRgba() and 0xFFFFFF).toString(16).padStart(6, '0') }
+        fun HsbState.toRgbHexComponent(): () -> String = { '#' + (this.get().toRgba() and 0xFFFFFF).toString(16).padStart(6, '0') }
     }
 
     private class PresetGridWidget(
