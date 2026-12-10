@@ -13,6 +13,7 @@ import com.teamresourceful.resourcefulconfig.client.components.ModSprites
 import com.teamresourceful.resourcefulconfig.client.components.base.BaseWidget
 import com.teamresourceful.resourcefulconfig.client.components.base.SpriteButton
 import com.teamresourceful.resourcefulconfig.client.components.options.types.NumberOptionWidget
+import com.teamresourceful.resourcefulconfig.client.components.options.types.StringOptionWidget
 import com.teamresourceful.resourcefulconfig.client.components.options.types.color.HsbColor
 import com.teamresourceful.resourcefulconfig.client.components.options.types.color.HsbState
 import com.teamresourceful.resourcefulconfig.client.components.options.types.color.HueSelector
@@ -24,7 +25,6 @@ import earth.terrarium.olympus.client.utils.ListenableState
 import me.owdding.iconographic.Iconographic
 import me.owdding.iconographic.config.categories.visuals.VisualsConfig
 import me.owdding.iconographic.generated.IconographicCodecs
-import me.owdding.iconographic.utils.extensions.rightPad
 import me.owdding.ktcodecs.GenerateCodec
 import me.owdding.lib.builder.LayoutFactory
 import me.owdding.lib.rendering.GuiRenderTypes.animatedGradient
@@ -142,6 +142,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                     }
                 },
             )
+
         }
         private val direction: ListenableState<GradientDirection> = ListenableState.of(data.direction).apply {
             registerListener { widget.setter.accept(data.apply { this.direction = it }) }
@@ -196,6 +197,21 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                 vertical(SPACING) {
                     widget(SaturationBrightnessSelector(100, 50, this@PresetsOverlay.colorState))
                     widget(HueSelector(100, 10, this@PresetsOverlay.colorState))
+                    widget(StringOptionWidget(
+                        this@PresetsOverlay.colorState.toRgbHexComponent(),
+                        { newValue ->
+                            if (newValue.length >= 7) return@StringOptionWidget false
+
+                            val color = newValue.toIntOrNull(16)
+                            if (color != null) {
+                                this@PresetsOverlay.colorState.set(HsbColor.fromRgb(color))
+                                return@StringOptionWidget true
+                            }
+
+                            false
+                        },
+                        false,
+                    ))
 
                     horizontal {
                         widget(
@@ -328,6 +344,8 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             this.onClose()
             return false
         }
+
+        fun HsbState.toRgbHexComponent(): () -> String = { (this.get().toRgba() and 0xFFFFFF).toString(16).padStart(6, '0') }
     }
 
     private class PresetGridWidget(
