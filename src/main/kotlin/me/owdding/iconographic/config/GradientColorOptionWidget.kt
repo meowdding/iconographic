@@ -13,6 +13,7 @@ import com.teamresourceful.resourcefulconfig.client.components.ModSprites
 import com.teamresourceful.resourcefulconfig.client.components.base.BaseWidget
 import com.teamresourceful.resourcefulconfig.client.components.base.SpriteButton
 import com.teamresourceful.resourcefulconfig.client.components.options.types.NumberOptionWidget
+import com.teamresourceful.resourcefulconfig.client.components.options.types.StringOptionWidget
 import com.teamresourceful.resourcefulconfig.client.components.options.types.color.HsbColor
 import com.teamresourceful.resourcefulconfig.client.components.options.types.color.HsbState
 import com.teamresourceful.resourcefulconfig.client.components.options.types.color.HueSelector
@@ -24,7 +25,6 @@ import earth.terrarium.olympus.client.utils.ListenableState
 import me.owdding.iconographic.Iconographic
 import me.owdding.iconographic.config.categories.visuals.VisualsConfig
 import me.owdding.iconographic.generated.IconographicCodecs
-import me.owdding.iconographic.utils.extensions.rightPad
 import me.owdding.ktcodecs.GenerateCodec
 import me.owdding.lib.builder.LayoutFactory
 import me.owdding.lib.rendering.GuiRenderTypes.animatedGradient
@@ -35,6 +35,7 @@ import me.owdding.lib.utils.GradientDirection
 import me.owdding.lib.utils.GradientProvider
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
+import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
@@ -142,6 +143,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                     }
                 },
             )
+
         }
         private val direction: ListenableState<GradientDirection> = ListenableState.of(data.direction).apply {
             registerListener { widget.setter.accept(data.apply { this.direction = it }) }
@@ -196,6 +198,26 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                 vertical(SPACING) {
                     widget(SaturationBrightnessSelector(100, 50, this@PresetsOverlay.colorState))
                     widget(HueSelector(100, 10, this@PresetsOverlay.colorState))
+                    widget(
+                        StringOptionWidget(
+                            this@PresetsOverlay.colorState.toRgbHexComponent(),
+                            { newValue ->
+                                val stripped = newValue.trim().removePrefix("#")
+                                if (stripped.length >= 7) return@StringOptionWidget false
+
+                                val color = stripped.toIntOrNull(16)
+                                if (color != null) {
+                                    this@PresetsOverlay.colorState.set(HsbColor.fromRgb(color))
+                                    return@StringOptionWidget true
+                                }
+
+                                false
+                            },
+                            false,
+                        ).apply {
+                            setTooltip(Tooltip.create(Text.of("Hex Input", TextColor.GRAY)))
+                        },
+                    )
 
                     horizontal {
                         widget(
@@ -236,7 +258,9 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                             { s -> this@PresetsOverlay.speed.set(s); true },
                             String::toIntValue,
                             POSITIVE_INTEGER_FILTER,
-                        ),
+                        ).apply {
+                            setTooltip(Tooltip.create(Text.of("Speed Input", TextColor.GRAY)))
+                        },
                     )
 
                     widget(
@@ -285,7 +309,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                                 },
                             )
                             rebuildWidgets()
-                        }
+                        },
                     )
                 }
             }
@@ -328,11 +352,13 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             this.onClose()
             return false
         }
+
+        fun HsbState.toRgbHexComponent(): () -> String = { '#' + (this.get().toRgba() and 0xFFFFFF).toString(16).padStart(6, '0') }
     }
 
     private class PresetGridWidget(
         private val presetsSupplier: Supplier<List<Pair<GradientProvider, String>>>,
-        private val onSelect: (List<Int>, Boolean) -> Unit
+        private val onSelect: (List<Int>, Boolean) -> Unit,
     ) : BaseWidget(100, 30) {
 
         init {
