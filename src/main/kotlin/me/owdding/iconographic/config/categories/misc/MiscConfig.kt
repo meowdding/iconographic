@@ -32,8 +32,23 @@ object MiscConfig : CategoryKt("misc"), AutoTranslated {
         { it.asJson },
         { GradientColorOptionWidget.OptionState.fromString(it) },
     )
+
+    val lockedEnchantmentColor by transform(
+        autoString(GradientColorOptionWidget.OptionState(mutableListOf(DisplayColor.GRAY)).asJson) {
+            this.renderer = GradientColorOption.ID
+        },
+        { it.asJson },
+        { GradientColorOptionWidget.OptionState.fromString(it) },
+    )
     val normalEnchantmentColor by transform(
         autoString(GradientColorOptionWidget.OptionState(mutableListOf(DisplayColor.BLUE)).asJson) {
+            this.renderer = GradientColorOption.ID
+        },
+        { it.asJson },
+        { GradientColorOptionWidget.OptionState.fromString(it) },
+    )
+    val maxEnchantmentColor by transform(
+        autoString(GradientColorOptionWidget.OptionState(mutableListOf(DisplayColor.GOLD)).asJson) {
             this.renderer = GradientColorOption.ID
         },
         { it.asJson },
@@ -47,7 +62,6 @@ object MiscConfig : CategoryKt("misc"), AutoTranslated {
         { it.asJson },
         { GradientColorOptionWidget.OptionState.fromString(it) },
     )
-
     val normalEnchantmentLevelColor by transform(
         autoString(GradientColorOptionWidget.OptionState(mutableListOf(DisplayColor.BLUE)).asJson) {
             this.renderer = GradientColorOption.ID
@@ -55,7 +69,6 @@ object MiscConfig : CategoryKt("misc"), AutoTranslated {
         { it.asJson },
         { GradientColorOptionWidget.OptionState.fromString(it) },
     )
-
     val maxEnchantmentLevelColor by transform(
         autoString(GradientColorOptionWidget.OptionState(mutableListOf(DisplayColor.GOLD)).asJson) {
             this.renderer = GradientColorOption.ID
