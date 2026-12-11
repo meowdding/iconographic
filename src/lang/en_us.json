@@ -260,9 +260,17 @@
           "@value": "Ultimate Name Color",
           "desc": "The color of the ultimate enchantment text/background, depending on \"Name Background\""
         },
+        "lockedEnchantmentColor": {
+          "@value": "Locked Name Color",
+          "desc": "The color of locked enchantment text/background, depending on \"Name Background\""
+        },
         "normalEnchantmentColor": {
           "@value": "Normal Name Color",
           "desc": "The color of normal enchantment text/background, depending on \"Name Background\""
+        },
+        "maxEnchantmentColor": {
+          "@value": "Max Name Color",
+          "desc": "The color of maxed enchantment text/background, depending on \"Name Background\""
         },
         "lockedEnchantmentLevelColor": {
           "@value": "Locked Level Color",
