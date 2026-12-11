@@ -112,7 +112,7 @@ enum class StatType(
     ACCESSORY_POWER(null, DisplayColor.GOLD, requiresSbId = true),
     SPEED('', DisplayColor.WHITE),
     MAGIC_FIND('', DisplayColor.AQUA),
-    PET_LUCK('', DisplayColor.LIGHT_PURPLE),
+    PET_GROWTH('', DisplayColor.LIGHT_PURPLE),
     SHOT_COOLDOWN(null, DisplayColor.RED),
     GEAR_SCORE(null, DisplayColor.LIGHT_PURPLE),
     HEAT_RESISTANCE('', DisplayColor.RED),
