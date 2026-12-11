@@ -19,11 +19,15 @@ import com.teamresourceful.resourcefulconfig.client.components.options.types.col
 import com.teamresourceful.resourcefulconfig.client.components.options.types.color.SaturationBrightnessSelector
 import com.teamresourceful.resourcefulconfig.client.screens.base.CloseableScreen
 import com.teamresourceful.resourcefulconfig.client.screens.base.OverlayScreen
+import com.teamresourceful.resourcefulconfigkt.api.Entry
+import com.teamresourceful.resourcefulconfigkt.api.TransformedEntry
+import com.teamresourceful.resourcefulconfigkt.api.builders.EntriesBuilder
 import earth.terrarium.olympus.client.components.buttons.Button
 import earth.terrarium.olympus.client.utils.ListenableState
 import me.owdding.iconographic.Iconographic
 import me.owdding.iconographic.config.categories.visuals.VisualsConfig
 import me.owdding.iconographic.generated.IconographicCodecs
+import me.owdding.iconographic.utils.chat.DisplayColor
 import me.owdding.iconographic.utils.extensions.rightPad
 import me.owdding.ktcodecs.GenerateCodec
 import me.owdding.lib.builder.LayoutFactory
@@ -80,6 +84,15 @@ class GradientColorOption(val element: ResourcefulConfigElement) : ResourcefulCo
 
     companion object {
         val ID = Iconographic.id("gradient_color_option")
+
+        fun <T> T.gradientColor(defaultColor: Int): TransformedEntry<String, GradientColorOptionWidget.OptionState>
+            where T : EntriesBuilder, T : AutoTranslated = transform(
+            autoString(GradientColorOptionWidget.OptionState(mutableListOf(defaultColor)).asJson) {
+                this.renderer = ID
+            },
+            { it.asJson },
+            { GradientColorOptionWidget.OptionState.fromString(it) },
+        )
     }
 }
 
