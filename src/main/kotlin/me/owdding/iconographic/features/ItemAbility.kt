@@ -24,7 +24,7 @@ data object ItemAbility : TooltipFeature() {
     override val enabled: Boolean get() = MiscConfig.alignedItemAbility || MiscConfig.clickIcons != Style.OFF
     override val priority: Int = 20
 
-    private val abilityRegex by RemoteStrings.resolve().componentRegex("(?<name>.*Ability: .+?)\\s+(?<key>[A-Z ]+ CLICK)")
+    private val abilityRegex by RemoteStrings.resolve().componentRegex("(?<name>.*Ability: .+?)\\s+(?<key>[A-Z ]+)")
 
     override fun ItemStack.applies() = DataTypes.SKYBLOCK_ID() != null
 
