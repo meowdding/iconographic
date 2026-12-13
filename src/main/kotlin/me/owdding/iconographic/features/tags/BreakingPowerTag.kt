@@ -28,7 +28,7 @@ data object BreakingPowerTag : TooltipFeatureWithContext<AtomicInteger>() {
             return emptyList()
         }
 
-        return listOf(TooltipTag.literal("bp $breakingPower", DisplayColor.DARK_GREEN))
+        return listOf(TooltipTag.literal("\uE005 $breakingPower", DisplayColor.DARK_GREEN))
     }
 
 
