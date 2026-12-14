@@ -13,7 +13,7 @@ import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 @RegisterFeature
 data object RarityLineRemover : TooltipFeature() {
     override val enabled: Boolean get() = TagConfig.removeRarityLine
-    override val priority: Int = 0
+    override val priority: Int = -10
 
     override fun ItemStack.applies(): Boolean = (DataTypes.SKYBLOCK_ID() != null)
 

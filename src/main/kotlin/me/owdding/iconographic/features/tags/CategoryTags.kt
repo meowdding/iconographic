@@ -67,9 +67,6 @@ data object CategoryTags : TooltipFeature() {
                 skipSpace()
             }
         }
-
-        if (!canRead()) return@withComponentMerger Result.unmodified
-        read()
         Result.modified
     }
 }
