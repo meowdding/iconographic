@@ -12,6 +12,7 @@ object TagConfig : CategoryKt("tags"), AutoTranslated {
     val rarity by autoBoolean(true)
     val category by autoBoolean(true)
     val categoryModifier by autoBoolean(false)
+    val removeRarityLine by autoBoolean(true)
     val stars by autoBoolean(true)
 
     init { autoSeparator("items") }

@@ -100,6 +100,10 @@
           "@value": "Category Modifier",
           "desc": "Adds the item's category modifier into the category line, e.g.: \"Dungeon\", \"Slayer\""
         },
+        "removeRarityLine": {
+          "@value": "Remove Rarity & Category Line",
+          "desc": "Removes the line that contains the items rarity and category."
+        },
         "stars": {
           "@value": "Stars",
           "desc": "Adds the item's stars to the tags."
