@@ -1,5 +1,8 @@
 package me.owdding.iconographic.features.tags
 
+import me.owdding.chroma.gradient.textShader
+import me.owdding.chroma.gradient.util.GradientDirection
+import me.owdding.chroma.gradient.util.GradientShader
 import me.owdding.iconographic.config.categories.tag.TagConfig
 import me.owdding.iconographic.system.RegisterFeature
 import me.owdding.iconographic.system.TooltipFeature
@@ -7,9 +10,6 @@ import me.owdding.iconographic.system.TooltipTag
 import me.owdding.iconographic.utils.chat.ChatUtils
 import me.owdding.iconographic.utils.chat.DisplayColor.displayColor
 import me.owdding.ktmodules.Module
-import me.owdding.lib.rendering.text.builtin.GradientTextShader
-import me.owdding.lib.rendering.text.textShader
-import me.owdding.lib.utils.GradientDirection
 import net.minecraft.util.Util
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.data.SkyBlockRarity
@@ -61,9 +61,8 @@ object ShaderCache {
         val previous = rarity.getPreviousRarity()
         val startColor = previous.displayColor
         val endColor = rarity.displayColor
-        GradientTextShader(
+        GradientShader(
             colors = listOf(
-                endColor,
                 startColor,
                 endColor,
                 endColor,
@@ -75,7 +74,7 @@ object ShaderCache {
         )
     }
 
-    fun getOrRegisterUpgradeShader(rarity: SkyBlockRarity): GradientTextShader = cache.apply(rarity)
+    fun getOrRegisterUpgradeShader(rarity: SkyBlockRarity): GradientShader = cache.apply(rarity)
 
     private fun SkyBlockRarity.getPreviousRarity(): SkyBlockRarity {
         if (ordinal <= 0) return this

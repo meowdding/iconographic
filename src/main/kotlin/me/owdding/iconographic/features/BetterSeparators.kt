@@ -59,7 +59,8 @@ data object BetterSeparators : TooltipFeature() {
 
     private val isStrikethrough: FormattedText.StyledContentConsumer<Boolean> = { style, _ -> if (style.isStrikethrough) Optional.of(true) else Optional.empty() }
 
-    private fun Component.isSeparator() = stripped.isBlank() && (this.strikethrough || visit(isStrikethrough, Style.EMPTY).getOrNull() == true)
+    //~ if >= 26.4 'visit(' -> 'visitUnbounded('
+    private fun Component.isSeparator() = stripped.isBlank() && (this.strikethrough || visitUnbounded(isStrikethrough, Style.EMPTY).getOrNull() == true)
 
     private fun Component.isNamedSeparator() = namedSeparatorRegex.match(stripped)
 }

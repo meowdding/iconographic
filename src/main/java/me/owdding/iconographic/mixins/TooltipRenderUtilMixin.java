@@ -5,7 +5,6 @@ import me.owdding.iconographic.Iconographic;
 import me.owdding.iconographic.config.categories.visuals.VisualsConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.spongepowered.asm.mixin.Final;
@@ -14,6 +13,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import tech.thatgravyboat.skyblockapi.platform.GuiGraphicsPlatformKt;
 
 @Mixin(TooltipRenderUtil.class)
 public class TooltipRenderUtilMixin {
@@ -33,13 +33,13 @@ public class TooltipRenderUtilMixin {
             ci.cancel();
 
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
-                    Iconographic.INSTANCE.id("background"),
-                    x - 6,
-                    y - 6,
-                    w + 12,
-                    h + 12,
-                    ARGB.opaque(color)
+                GuiGraphicsPlatformKt.getGUI_TEXTURED_PIPELINE(),
+                Iconographic.INSTANCE.id("background"),
+                x - 6,
+                y - 6,
+                w + 12,
+                h + 12,
+                ARGB.opaque(color)
             );
         }
     }

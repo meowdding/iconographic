@@ -1,6 +1,7 @@
 package me.owdding.iconographic.mixins;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+//? if < 26.4 {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.owdding.iconographic.Iconographic;
@@ -24,24 +25,34 @@ public class AbstractContainerScreenMixin {
     //~ if >= 26.3 ';)V"' -> ';Z)V"'
     @WrapOperation(method = "extractTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;Z)V"))
     public void extractTooltip(
-            GuiGraphicsExtractor instance,
-            Font font,
-            List<Component> texts,
-            @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
-            Optional<TooltipComponent> optionalImage,
-            int xo,
-            int yo,
-            @Nullable Identifier style,
-            //? if >= 26.3
-            boolean replaceExisting,
-            Operation<Void> original,
-            @Local(name = "item") ItemStack item
+        GuiGraphicsExtractor instance,
+        Font font,
+        List<Component> texts,
+        @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
+        Optional<TooltipComponent> optionalImage,
+        int xo,
+        int yo,
+        @Nullable Identifier style,
+        //? if >=26.3
+        boolean replaceExisting,
+        Operation<Void> original,
+        @Local(name = "item") ItemStack item
     ) {
         Iconographic.extractingItemTooltip = item;
         Iconographic.currentTooltipStyle = style;
-        original.call(instance, font, texts, optionalImage, xo, yo, style/*? if >= 26.3 >> ')' */, replaceExisting);
+        original.call(
+            instance,
+            font,
+            texts,
+            optionalImage,
+            xo,
+            yo,
+            style
+            //? if >= 26.3
+            , replaceExisting
+        );
         Iconographic.extractingItemTooltip = null;
         Iconographic.currentTooltipStyle = null;
     }
 
-}
+}*///?}

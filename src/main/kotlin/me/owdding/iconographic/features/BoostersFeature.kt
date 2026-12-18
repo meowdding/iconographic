@@ -16,7 +16,6 @@ import me.owdding.iconographic.utils.chat.DisplayColor
 import me.owdding.iconographic.utils.chat.DisplayColor.displayColor
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.util.ARGB
@@ -24,6 +23,7 @@ import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.data.SkyBlockRarity
 import tech.thatgravyboat.skyblockapi.api.datatype.DataTypes
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.extentions.get
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
@@ -129,7 +129,7 @@ data object BoostersFeature : TooltipFeature() {
                     val renderX = startX + (index * (slotSize + xSpacing))
 
                     graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GUI_TEXTURED_PIPELINE,
                         Iconographic.id("gemstone/gemstone_slot"),
                         renderX,
                         currentY,
@@ -155,10 +155,10 @@ data object BoostersFeature : TooltipFeature() {
     }
 
     private fun getBoosterId(baseId: String, level: Int): SkyBlockId? = when {
-      level == 1 && baseId != "hunting_wisdom" -> SkyBlockId.item("${baseId}_booster")
-      else -> {
-        val rarity = SkyBlockRarity.entries.getOrNull(level - 1) ?: return null
-        SkyBlockId.item("${baseId}_booster_${rarity.name}")
-      }
+        level == 1 && baseId != "hunting_wisdom" -> SkyBlockId.item("${baseId}_booster")
+        else -> {
+            val rarity = SkyBlockRarity.entries.getOrNull(level - 1) ?: return null
+            SkyBlockId.item("${baseId}_booster_${rarity.name}")
+        }
     }
 }

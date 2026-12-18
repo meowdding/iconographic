@@ -15,11 +15,11 @@ import me.owdding.lib.extensions.shorten
 import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ARGB
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.datatype.DataTypes
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.extentions.parseFormattedDouble
 import tech.thatgravyboat.skyblockapi.utils.extentions.scissor
 import tech.thatgravyboat.skyblockapi.utils.extentions.toFormattedString
@@ -132,7 +132,7 @@ data object ToolLevelBar : TooltipFeature() {
             val left = x + (totalWidth - titleWidth) / 2 - 22
             val titleTriangleWidth = titleWidth + 46
             graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GUI_TEXTURED_PIPELINE,
                 id("farming/triangle_up"),
                 left,
                 y,
@@ -155,7 +155,7 @@ data object ToolLevelBar : TooltipFeature() {
                 }
 
                 graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GUI_TEXTURED_PIPELINE,
                     id,
                     x,
                     y + it.y,
@@ -166,7 +166,7 @@ data object ToolLevelBar : TooltipFeature() {
             }
 
             graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GUI_TEXTURED_PIPELINE,
                 id("triangle_down"),
                 x + 5,
                 y + 15,
@@ -179,7 +179,7 @@ data object ToolLevelBar : TooltipFeature() {
 
             graphics.scissor((x + 11)..(x + 11 + ((totalWidth - 23) * progress).roundToInt()), (y + 18)..(y + 25)) {
                 graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GUI_TEXTURED_PIPELINE,
                     when {
                         isMax -> id("progress_bar/max")
                         requiresOverclock -> id("progress_bar/cyan")
@@ -198,7 +198,7 @@ data object ToolLevelBar : TooltipFeature() {
             if (extraText != null) {
                 val extraWidth = extraText.width
                 graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GUI_TEXTURED_PIPELINE,
                     id("triangle_down"),
                     x + (totalWidth - extraWidth) / 2 - 22,
                     y + 30,

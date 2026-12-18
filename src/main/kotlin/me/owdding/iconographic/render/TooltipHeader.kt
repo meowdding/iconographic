@@ -11,7 +11,6 @@ import me.owdding.iconographic.system.TooltipTag
 import me.owdding.iconographic.utils.ColorUtils
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -23,6 +22,7 @@ import tech.thatgravyboat.skyblockapi.api.data.SkyBlockRarity
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McLevel
 import tech.thatgravyboat.skyblockapi.helpers.McPlayer
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.extentions.getSkyBlockId
 import tech.thatgravyboat.skyblockapi.utils.extentions.scissor
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.width
@@ -53,7 +53,7 @@ data class TooltipHeader(
     override fun extract(graphics: GuiGraphicsExtractor, totalWidth: Int, x: Int, y: Int) {
         if (showIcon) {
             graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GUI_TEXTURED_PIPELINE,
                 id("tag"),
                 x - 1,
                 y - 1,
