@@ -111,7 +111,7 @@ data object ItemEnchants : TooltipFeature() {
     ) {
         fun toComponent() = fromLevelAndName(
             enchantmentName = enchantment,
-            nameColor = if (ultimate) MiscConfig.ultimateEnchantmentColor else MiscConfig.normalEnchantmentColor,
+            nameColor = getEnchantmentNameColor(),
             level = level,
             levelColor = when {
                 !unlocked -> MiscConfig.lockedEnchantmentLevelColor
@@ -121,6 +121,18 @@ data object ItemEnchants : TooltipFeature() {
             roman = MiscConfig.romanEnchant,
             stackingProgress = stackingProgress,
         )
+
+        private fun getEnchantmentNameColor(): GradientColorOptionWidget.OptionState {
+            return if (ultimate) {
+                MiscConfig.ultimateEnchantmentColor
+            } else {
+                when {
+                    !unlocked -> MiscConfig.lockedEnchantmentColor
+                    isMaxed -> MiscConfig.maxEnchantmentColor
+                    else -> MiscConfig.normalEnchantmentColor
+                }
+            }
+        }
     }
 
     fun List<EnchantLine>.compose(): List<List<Component>> {
