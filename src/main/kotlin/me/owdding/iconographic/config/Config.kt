@@ -43,6 +43,10 @@ object Config : ConfigKt("iconographic/config"), AutoTranslated {
     @JvmStatic @get:JvmName("hideVanillaTooltipData")
     val hideVanillaTooltipData by autoBoolean(true)
 
+    //? if >= 26.4 {
+    @JvmStatic @get:JvmName("disableSplitLines")
+    val disableSplitLines by autoBoolean(true)//?}
+
     @JvmStatic @get:JvmName("nonSkyBlockItemMode")
     val nonSkyBlockItemMode by autoEnum(NonSkyBlockItemMode.NO_ICON)
 

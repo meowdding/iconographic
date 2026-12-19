@@ -19,6 +19,10 @@
         "@value": "Hide Vanilla Tooltip Information",
         "desc": "Hides Additional Tooltip Information Vanilla adds by default (like vanilla Enchantments) that aren't hidden by Hypixel while they should."
       },
+      "disableSplitLines": {
+        "@value": "Disable Line Splitting",
+        "desc": "Disables 26.4's lore line splitting after 140 characters."
+      },
       "nonSkyBlockItemMode": {
         "@value": "Non SkyBlock Item Mode",
         "desc": "Customize the appearance of items that don't have a SkyBlockId (like Gui Items)."
