@@ -1,3 +1,4 @@
+//~gui_extraction
 package me.owdding.iconographic.config
 
 import com.google.gson.JsonElement
@@ -22,30 +23,30 @@ import com.teamresourceful.resourcefulconfig.client.screens.base.CloseableScreen
 import com.teamresourceful.resourcefulconfig.client.screens.base.OverlayScreen
 import earth.terrarium.olympus.client.components.buttons.Button
 import earth.terrarium.olympus.client.utils.ListenableState
+import me.owdding.chroma.gradient.GradientFill.animatedGradient
+import me.owdding.chroma.gradient.PrideShader
+import me.owdding.chroma.gradient.textShader
+import me.owdding.chroma.gradient.util.GradientDirection
+import me.owdding.chroma.gradient.util.GradientProvider
+import me.owdding.chroma.gradient.util.GradientShader
 import me.owdding.iconographic.Iconographic
 import me.owdding.iconographic.config.categories.visuals.VisualsConfig
 import me.owdding.iconographic.generated.IconographicCodecs
 import me.owdding.ktcodecs.GenerateCodec
 import me.owdding.lib.builder.LayoutFactory
-import me.owdding.lib.rendering.GuiRenderTypes.animatedGradient
-import me.owdding.lib.rendering.text.PrideShader
-import me.owdding.lib.rendering.text.builtin.GradientTextShader
-import me.owdding.lib.rendering.text.textShader
-import me.owdding.lib.utils.GradientDirection
-import me.owdding.lib.utils.GradientProvider
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.util.ARGB
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McFont
 import tech.thatgravyboat.skyblockapi.helpers.McScreen
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.extentions.toFormattedName
 import tech.thatgravyboat.skyblockapi.utils.extentions.toIntValue
 import tech.thatgravyboat.skyblockapi.utils.json.Json.readJson
@@ -91,6 +92,7 @@ private class Colors : GradientProvider {
 }
 
 
+// TODO: chroma width option
 class GradientColorOptionWidget(private val getter: Supplier<OptionState>, private val setter: Consumer<OptionState>) : BaseWidget(SIZE, SIZE) {
     private val provider = Colors()
 
@@ -114,10 +116,10 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
         }
     }
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ModSprites.BUTTON, x, y, this.width, this.height)
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+        graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.BUTTON, x, y, this.width, this.height)
         val (actualColors, direction, speed) = this.getter.get()
-        graphics.animatedGradient(x + 1, y + 1, this.width - 2, this.height - 2, speed.toFloat(), direction, provider(actualColors))
+        graphics.animatedGradient(x + 1, y + 1, this.width - 2, this.height - 2, direction, speed.toFloat(), 1f, provider(actualColors))
         this.applyCursor(graphics)
     }
 
@@ -265,8 +267,8 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
 
                     widget(
                         object : AbstractWidget(0, 0, 100, 16, CommonText.EMPTY) {
-                            override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-                                graphics.animatedGradient(x, y, this.width, this.height, speed.get().toFloat(), direction.get(), provider(data.actualColors))
+                            override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+                                graphics.animatedGradient(x, y, this.width, this.height, direction.get(), speed.get().toFloat(), 1f, provider(data.actualColors))
                             }
 
                             override fun updateWidgetNarration(output: NarrationElementOutput) {}
@@ -333,10 +335,10 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             this.height = layout.height + PADDING * 2
         }
 
-        override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
-            super.extractBackground(graphics, mouseX, mouseY, partialTicks)
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ModSprites.ACCENT, this.x, this.y, this.width, this.height)
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ModSprites.BUTTON, this.x + 1, this.y + 1, this.width - 2, this.height - 2)
+        override fun extractBackground(graphics: GuiGraphicsExtractor) {
+            super.extractBackground(graphics)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.ACCENT, this.x, this.y, this.width, this.height)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.BUTTON, this.x + 1, this.y + 1, this.width - 2, this.height - 2)
         }
 
         override fun onClosed(replacement: Screen?) {}
@@ -368,12 +370,16 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             this.height = 6 + rows * size + (rows - 1) * 2
         }
 
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ModSprites.ACCENT, x, y, width, height)
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ModSprites.BUTTON, x + 1, y + 1, width - 2, height - 2)
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.ACCENT, x, y, width, height)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.BUTTON, x + 1, y + 1, width - 2, height - 2)
 
             val presets = presetsSupplier.get()
             val size = (width - 18) / 8
+
+            //? if >= 26.4 {
+            val mouseX = graphics.mouseX()
+            val mouseY = graphics.mouseY()//?}
 
             presets.forEachIndexed { index, [presetColors, name] ->
                 val j = index % 8
@@ -381,7 +387,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                 val cellX = x + 3 + (j * size) + (2 * j)
                 val cellY = y + 3 + (k * size) + (2 * k)
 
-                graphics.animatedGradient(cellX, cellY, size, size, 5.0f, GradientDirection.RIGHT, presetColors)
+                graphics.animatedGradient(cellX, cellY, size, size, GradientDirection.RIGHT, 5.0f, 1f, presetColors)
                 graphics.outline(cellX, cellY, size, size, 0xFFDDDDDD.toInt())
 
                 if (mouseX >= cellX && mouseX <= cellX + size && mouseY >= cellY && mouseY <= cellY + size) {
@@ -389,7 +395,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
 
                     val tooltip = listOf(
                         Text.of(name) {
-                            textShader = GradientTextShader(presetColors)
+                            textShader = GradientShader(presetColors)
                         },
                         Text.of("Click to override.", TextColor.GRAY),
                         Text.of("Shift Click to append.", TextColor.GRAY),

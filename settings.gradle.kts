@@ -13,7 +13,7 @@ plugins {
 }
 rootProject.name = "Iconographic"
 
-val versions = listOf("26.3", "26.2")
+val versions = listOf("26.4", "26.3", "26.2")
 
 stonecutter {
     create(rootProject) {

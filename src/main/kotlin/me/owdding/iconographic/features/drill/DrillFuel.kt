@@ -17,9 +17,9 @@ import me.owdding.lib.extensions.shorten
 import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.util.ARGB
 import net.minecraft.world.item.ItemStack
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.extentions.parseFormattedFloat
 import tech.thatgravyboat.skyblockapi.utils.extentions.scissor
 import tech.thatgravyboat.skyblockapi.utils.extentions.toFormattedString
@@ -81,7 +81,7 @@ data object DrillFuel : TooltipFeature() {
 
             val titleWidth = titleComponent.width
             graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GUI_TEXTURED_PIPELINE,
                 id("triangle_up"),
                 x + (totalWidth - titleWidth) / 2 - 15,
                 y,
@@ -92,7 +92,7 @@ data object DrillFuel : TooltipFeature() {
             graphics.centeredText(font, titleComponent, x + totalWidth / 2, y + 2, DARK_GREEN)
 
             graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GUI_TEXTURED_PIPELINE,
                 id("triangle_down"),
                 x + 5,
                 y + 15,
@@ -105,7 +105,7 @@ data object DrillFuel : TooltipFeature() {
 
             graphics.scissor((x + 11)..(x + 11 + ((totalWidth - 23) * progress).roundToInt()), (y + 18)..(y + 25)) {
                 graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GUI_TEXTURED_PIPELINE,
                     id("progress_bar/bar"),
                     x + 11,
                     y + 18,

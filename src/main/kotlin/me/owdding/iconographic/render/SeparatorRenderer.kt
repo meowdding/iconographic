@@ -4,15 +4,15 @@ import me.owdding.iconographic.ExtractableTooltipLine
 import me.owdding.iconographic.Iconographic.id
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.util.ARGB
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 
 object SeparatorRenderer : ExtractableTooltipLine {
 
     fun GuiGraphicsExtractor.renderSeparator(x: Int, y: Int, width: Int) {
         val sideWidth = (width - 9) / 2
         blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GUI_TEXTURED_PIPELINE,
             id("separator_left"),
             x,
             y,
@@ -21,7 +21,7 @@ object SeparatorRenderer : ExtractableTooltipLine {
             ARGB.opaque(-1)
         )
         blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GUI_TEXTURED_PIPELINE,
             id("separator_center"),
             x + sideWidth,
             y,
@@ -30,7 +30,7 @@ object SeparatorRenderer : ExtractableTooltipLine {
             ARGB.opaque(-1)
         )
         blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            GUI_TEXTURED_PIPELINE,
             id("separator_right"),
             x + sideWidth + 9,
             y,

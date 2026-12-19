@@ -1,5 +1,7 @@
 package me.owdding.iconographic.features
 
+import me.owdding.chroma.gradient.textShader
+import me.owdding.chroma.gradient.util.GradientShader
 import me.owdding.iconographic.ExtractableTooltipLine
 import me.owdding.iconographic.Iconographic.id
 import me.owdding.iconographic.TooltipLine
@@ -12,8 +14,6 @@ import me.owdding.iconographic.system.TooltipFeature
 import me.owdding.iconographic.utils.RemoteStrings
 import me.owdding.iconographic.utils.chat.DisplayColor
 import me.owdding.ktmodules.Module
-import me.owdding.lib.rendering.text.builtin.GradientTextShader
-import me.owdding.lib.rendering.text.textShader
 import me.owdding.lib.repo.EnchantmentRepoData
 import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import net.minecraft.client.gui.Font
@@ -291,7 +291,7 @@ data object ItemEnchants : TooltipFeature() {
 
     private fun MutableComponent.applyGradientConfig(state: GradientColorOptionWidget.OptionState) {
         if (state.actualColors.size > 1) {
-            textShader = GradientTextShader({ state.actualColors }, state.direction, state.speed.toFloat())
+            textShader = GradientShader({ state.actualColors }, state.direction, state.speed.toFloat())
         } else {
             color = state.colors.first()
         }

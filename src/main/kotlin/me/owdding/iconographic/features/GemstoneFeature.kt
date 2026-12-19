@@ -17,7 +17,6 @@ import me.owdding.iconographic.utils.chat.DisplayColor
 import me.owdding.iconographic.utils.chat.DisplayColor.displayColor
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.util.ARGB
@@ -28,6 +27,7 @@ import tech.thatgravyboat.skyblockapi.api.datatype.defaults.GemstoneQuality
 import tech.thatgravyboat.skyblockapi.api.datatype.defaults.GemstoneSlot
 import tech.thatgravyboat.skyblockapi.api.datatype.defaults.GemstoneSlotData
 import tech.thatgravyboat.skyblockapi.api.datatype.getData
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextColor
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
@@ -201,7 +201,7 @@ data object GemstoneFeature : TooltipFeature() {
                     }
 
                     graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GUI_TEXTURED_PIPELINE,
                         Iconographic.id("gemstone/gemstone_slot"),
                         renderX,
                         currentY,
@@ -227,7 +227,7 @@ data object GemstoneFeature : TooltipFeature() {
                                 val currentGem = gems[cycleIndex]
 
                                 graphics.blitSprite(
-                                    RenderPipelines.GUI_TEXTURED,
+                                    GUI_TEXTURED_PIPELINE,
                                     Iconographic.id("gemstone/gray_${currentGem.name.lowercase()}_gem"),
                                     renderX + (slotSize - 16) / 2,
                                     currentY + (slotSize - 16) / 2,

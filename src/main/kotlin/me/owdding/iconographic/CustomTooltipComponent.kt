@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTextTooltip
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
@@ -19,6 +18,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.BundleContents
 import tech.thatgravyboat.skyblockapi.api.data.SkyBlockRarity
 import tech.thatgravyboat.skyblockapi.helpers.McFont
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 
@@ -151,7 +151,7 @@ data class ComponentLike(
         if (lines && totalWidth - font.width(charSequence) - 12 > 0) {
             val separatorWidth = ((totalWidth - font.width(charSequence)) - 2) / 2
             graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GUI_TEXTURED_PIPELINE,
                 id("left_separator"),
                 x,
                 y,
@@ -160,7 +160,7 @@ data class ComponentLike(
                 ARGB.opaque(-1)
             )
             graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GUI_TEXTURED_PIPELINE,
                 id("right_separator"),
                 x + totalWidth - separatorWidth - 1,
                 y,
