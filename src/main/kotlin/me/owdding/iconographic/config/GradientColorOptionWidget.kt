@@ -47,6 +47,7 @@ import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McFont
 import tech.thatgravyboat.skyblockapi.helpers.McScreen
 import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
+import tech.thatgravyboat.skyblockapi.utils.extentions.toFloatValue
 import tech.thatgravyboat.skyblockapi.utils.extentions.toFormattedName
 import tech.thatgravyboat.skyblockapi.utils.extentions.toIntValue
 import tech.thatgravyboat.skyblockapi.utils.json.Json.readJson
@@ -94,15 +95,16 @@ private class Colors : GradientProvider {
 
 // TODO: chroma width option
 class GradientColorOptionWidget(private val getter: Supplier<OptionState>, private val setter: Consumer<OptionState>) : BaseWidget(SIZE, SIZE) {
-    private val provider = Colors()
-
     @GenerateCodec
     data class OptionState(
         val colors: MutableList<Int> = mutableListOf(),
         var direction: GradientDirection = GradientDirection.RIGHT,
         var speed: Int = 1,
+        var width: Float = 1f,
     ) {
         val asJson get() = this.toJson(CODEC).toString()
+
+        val asGradientShader get() = GradientShader(colors = colors, direction = direction, speed = speed.toFloat(), width = width)
 
         companion object {
             val CODEC: Codec<OptionState> = IconographicCodecs.OptionStateCodec.codec()
@@ -113,8 +115,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
 
     override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.BUTTON, x, y, this.width, this.height)
-        val (colors, direction, speed) = this.getter.get()
-        graphics.animatedGradient(x + 1, y + 1, this.width - 2, this.height - 2, direction, speed.toFloat(), 1f, provider(colors))
+        graphics.animatedGradient(x + 1, y + 1, this.width - 2, this.height - 2, this.getter.get().asGradientShader)
         this.applyCursor(graphics)
     }
 
@@ -147,6 +148,9 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
         }
         private val speed: ListenableState<Int> = ListenableState.of(data.speed).apply {
             registerListener { widget.setter.accept(data.apply { this.speed = it }) }
+        }
+        private val chromaWidth: ListenableState<Float> = ListenableState.of(data.width).apply {
+            registerListener { widget.setter.accept(data.apply { this.width = it }) }
         }
         private val presetType: ListenableState<PresetType> = ListenableState.of(if (VisualsConfig.skyBlockColor) PresetType.SKYBLOCK_COLORS else PresetType.MC_COLORS)
 
@@ -197,8 +201,9 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                     widget(HueSelector(100, 10, this@PresetsOverlay.colorState))
                     widget(
                         StringOptionWidget(
-                            this@PresetsOverlay.colorState.toRgbHexComponent(),
+                            this@PresetsOverlay.colorState.toRgbHexComponent,
                             { newValue ->
+                                if (newValue == this@PresetsOverlay.colorState.toRgbHexComponent()) return@StringOptionWidget true
                                 val stripped = newValue.trim().removePrefix("#")
                                 if (stripped.length >= 7) return@StringOptionWidget false
 
@@ -261,9 +266,20 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                     )
 
                     widget(
+                        NumberOptionWidget(
+                            this@PresetsOverlay.chromaWidth,
+                            { s -> this@PresetsOverlay.chromaWidth.set(s); true },
+                            String::toFloatValue,
+                            POSITIVE_FLOAT_FILTER,
+                        ).apply {
+                            setTooltip(Tooltip.create(Text.of("Chroma Width", TextColor.GRAY)))
+                        },
+                    )
+
+                    widget(
                         object : AbstractWidget(0, 0, 100, 16, CommonText.EMPTY) {
                             override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
-                                graphics.animatedGradient(x, y, this.width, this.height, direction.get(), speed.get().toFloat(), 1f, provider(data.colors))
+                                graphics.animatedGradient(x, y, this.width, this.height, direction.get(), speed.get().toFloat(), chromaWidth.get(), provider(data.colors))
                             }
 
                             override fun updateWidgetNarration(output: NarrationElementOutput) {}
@@ -286,23 +302,14 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                         PresetGridWidget({ presetType.get().colors }) { presetColors, isShift ->
                             widget.setter.accept(
                                 data.apply {
-                                    val presetColors = presetColors.toMutableList().apply {
-                                        if (last() == first() && this.size > 1) removeLast()
-                                    }
-
                                     if (isShift) {
-                                        if (this.colors.last() == this.colors.first()) {
-                                            val last = if (this.colors.size == 1) this.colors.first() else this.colors.removeLast()
-                                            this.colors.addAll(presetColors)
-                                            this.colors.add(last)
-                                        } else {
-                                            this.colors.addAll(presetColors)
-                                        }
+                                        this.colors.addAll(presetColors)
                                     } else {
                                         this.colors.clear()
                                         this.colors.addAll(presetColors)
                                     }
                                     currentColor = 0
+                                    this@PresetsOverlay.colorState.set(HsbColor.fromRgb(presetColors[0]))
                                 },
                             )
                             rebuildWidgets()
@@ -350,7 +357,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             return false
         }
 
-        fun HsbState.toRgbHexComponent(): () -> String = { '#' + (this.get().toRgba() and 0xFFFFFF).toString(16).padStart(6, '0') }
+        val HsbState.toRgbHexComponent: () -> String get() = { '#' + (this.get().toRgba() and 0xFFFFFF).toString(16).padStart(6, '0') }
     }
 
     private class PresetGridWidget(
@@ -382,7 +389,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                 val cellX = x + 3 + (j * size) + (2 * j)
                 val cellY = y + 3 + (k * size) + (2 * k)
 
-                graphics.animatedGradient(cellX, cellY, size, size, GradientDirection.RIGHT, 5.0f, 1f, presetColors)
+                graphics.animatedGradient(cellX, cellY, size, size, GradientDirection.RIGHT, 4.0f, 1f, presetColors)
                 graphics.outline(cellX, cellY, size, size, 0xFFDDDDDD.toInt())
 
                 if (mouseX >= cellX && mouseX <= cellX + size && mouseY >= cellY && mouseY <= cellY + size) {
@@ -468,10 +475,6 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
 
         constructor(vararg colors: Pair<Int, String>) : this(colors.map { [a, b] -> GradientProvider { listOf(a, a) } to b })
 
-        private fun toFormattedName(): String {
-            return name.lowercase().split("_").joinToString(" ") { it.replaceFirstChar { char -> char.uppercase() } }
-        }
-
         private val formatted = toFormattedName()
         override fun toString(): String = formatted
     }
@@ -482,5 +485,6 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
         private const val SPACING = 2
 
         val POSITIVE_INTEGER_FILTER: Pattern = Pattern.compile("[0-9]*")
+        val POSITIVE_FLOAT_FILTER: Pattern = Pattern.compile("[0-9]*(?:\\.[0-9]{1,3})?")
     }
 }

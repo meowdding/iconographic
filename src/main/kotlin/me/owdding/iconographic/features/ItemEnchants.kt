@@ -293,7 +293,7 @@ data object ItemEnchants : TooltipFeature() {
         when (state.colors.size) {
             0 -> color = DisplayColor.BLACK
             1 -> color = state.colors.first()
-            else -> textShader = GradientShader({ state.colors }, state.direction, state.speed.toFloat())
+            else -> textShader = state.asGradientShader
         }
     }
 
