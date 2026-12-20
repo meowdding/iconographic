@@ -103,11 +103,6 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
         var speed: Int = 1,
     ) {
         val asJson get() = this.toJson(CODEC).toString()
-        val actualColors
-            get() = when (colors.size) {
-                0, 1 -> colors
-                else -> if (colors.first() != colors.last()) colors.toMutableList().apply { add(colors.first()) } else colors
-            }
 
         companion object {
             val CODEC: Codec<OptionState> = IconographicCodecs.OptionStateCodec.codec()
@@ -118,8 +113,8 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
 
     override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.BUTTON, x, y, this.width, this.height)
-        val (actualColors, direction, speed) = this.getter.get()
-        graphics.animatedGradient(x + 1, y + 1, this.width - 2, this.height - 2, direction, speed.toFloat(), 1f, provider(actualColors))
+        val (colors, direction, speed) = this.getter.get()
+        graphics.animatedGradient(x + 1, y + 1, this.width - 2, this.height - 2, direction, speed.toFloat(), 1f, provider(colors))
         this.applyCursor(graphics)
     }
 
@@ -268,7 +263,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                     widget(
                         object : AbstractWidget(0, 0, 100, 16, CommonText.EMPTY) {
                             override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
-                                graphics.animatedGradient(x, y, this.width, this.height, direction.get(), speed.get().toFloat(), 1f, provider(data.actualColors))
+                                graphics.animatedGradient(x, y, this.width, this.height, direction.get(), speed.get().toFloat(), 1f, provider(data.colors))
                             }
 
                             override fun updateWidgetNarration(output: NarrationElementOutput) {}

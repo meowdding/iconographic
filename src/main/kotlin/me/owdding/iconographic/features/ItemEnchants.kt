@@ -290,10 +290,10 @@ data object ItemEnchants : TooltipFeature() {
     }
 
     private fun MutableComponent.applyGradientConfig(state: GradientColorOptionWidget.OptionState) {
-        if (state.actualColors.size > 1) {
-            textShader = GradientShader({ state.actualColors }, state.direction, state.speed.toFloat())
-        } else {
-            color = state.colors.first()
+        when (state.colors.size) {
+            0 -> color = DisplayColor.BLACK
+            1 -> color = state.colors.first()
+            else -> textShader = GradientShader({ state.colors }, state.direction, state.speed.toFloat())
         }
     }
 
