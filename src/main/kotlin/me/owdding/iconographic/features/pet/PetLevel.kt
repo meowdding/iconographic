@@ -86,6 +86,7 @@ data object PetLevel : TooltipFeature() {
             skipSpace()
             extractedLines.add(petLevelLine)
             modified = true
+            if (!hasNext { it.stripped.matches(regex) }) break
         }
 
         if (extractedLines.isNotEmpty()) {
