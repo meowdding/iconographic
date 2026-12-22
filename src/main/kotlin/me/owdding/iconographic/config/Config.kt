@@ -13,6 +13,7 @@ import me.owdding.iconographic.config.categories.mining.MiningConfig
 import me.owdding.iconographic.config.categories.misc.MiscConfig
 import me.owdding.iconographic.config.categories.pets.PetsConfig
 import me.owdding.iconographic.config.categories.tag.TagConfig
+import me.owdding.iconographic.config.categories.visuals.EnchantsConfig
 import me.owdding.iconographic.config.categories.visuals.VisualsConfig
 import me.owdding.iconographic.generated.BuildInfo
 import me.owdding.iconographic.utils.debug.DebugBuilder
@@ -25,7 +26,10 @@ enum class NonSkyBlockItemMode {
 object Config : ConfigKt("iconographic/config"), AutoTranslated {
 
     init {
-        categories(VisualsConfig, TagConfig, PetsConfig, MiningConfig, FarmingConfig, FishingConfig, ForagingConfig, MiscConfig)
+        category(VisualsConfig) {
+            category(EnchantsConfig)
+        }
+        categories(TagConfig, PetsConfig, MiningConfig, FarmingConfig, FishingConfig, ForagingConfig, MiscConfig)
     }
 
     override val translationBase: String = "iconographic.config"
@@ -51,7 +55,7 @@ object Config : ConfigKt("iconographic/config"), AutoTranslated {
     val nonSkyBlockItemMode by autoEnum(NonSkyBlockItemMode.NO_ICON)
 
     override val patches: Map<Int, UnaryOperator<JsonObject>> = configPatches.withIndex().associate { (index, value) -> index to UnaryOperator(value) }
-    override val version: Int = patches.size + 1
+    override val version: Int = patches.size
 
     fun save() = Iconographic.config.save()
 

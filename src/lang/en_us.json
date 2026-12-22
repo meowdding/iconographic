@@ -84,6 +84,54 @@
         "customNoRarityColor": {
           "@value": "No Rarity Tooltip Color",
           "desc": "The color to use for replacing if Replace No Rarity Tooltip Color is enabled."
+        },
+        "enchants": {
+          "@value": "Item Enchants",
+          "desc": "Fancy Item Enchants.",
+          "enabled": {
+            "@value": "Item Enchants Toggle",
+            "desc": "Enables fancy enchants"
+          },
+          "roman": {
+            "@value": "Roman Enchants",
+            "desc": "Enables showing enchant levels as roman numerals"
+          },
+          "smallText": {
+            "@value": "Small Font",
+            "desc": "Uses a smaller font for enchantments."
+          },
+          "nameBackground": {
+            "@value": "Enchantment Name Background",
+            "desc": "Adds a background on enchantment names."
+          },
+          "center": {
+            "@value": "Center Enchantments",
+            "desc": "Aligns the enchant text to the center of the tooltip."
+          },
+          "stackingProgress": {
+            "@value": "Stacking Progress",
+            "desc": "Enables showing the progress of stacking enchantments"
+          },
+          "ultimateNameColor": {
+            "@value": "Ultimate Name Color",
+            "desc": "The color of the ultimate enchantment text/background, depending on \"Name Background\""
+          },
+          "normalNameColor": {
+            "@value": "Normal Name Color",
+            "desc": "The color of normal enchantment text/background, depending on \"Name Background\""
+          },
+          "lockedLevelColor": {
+            "@value": "Locked Level Color",
+            "desc": "The color of the background of the level when the enchantment isn't unlocked."
+          },
+          "normalLevelColor": {
+            "@value": "Normal Level Color",
+            "desc": "The color of the background of the level when the enchantment is unlocked but not maxed."
+          },
+          "maxLevelColor": {
+            "@value": "Max Level Color",
+            "desc": "The color of the background of the level when the enchantment is maxed."
+          }
         }
       },
       "tags": {
@@ -235,54 +283,6 @@
         "skillLevelBar": {
           "@value": "Skill Level Bar",
           "desc": "Changes the skill level progress into a rendered element."
-        },
-        "enchantments": {
-          "@value": "Item Enchants",
-          "desc": "Fancy Item Enchants."
-        },
-        "itemEnchants": {
-          "@value": "Item Enchants Toggle",
-          "desc": "Enables fancy enchants"
-        },
-        "romanEnchant": {
-          "@value": "Roman Enchants",
-          "desc": "Enables showing enchant levels as roman numerals"
-        },
-        "smallEnchantText": {
-          "@value": "Small Font",
-          "desc": "Uses a smaller font for enchantments."
-        },
-        "enchantNameBackground": {
-          "@value": "Enchantment Name Background",
-          "desc": "Adds a background on enchantment names."
-        },
-        "centerEnchantments": {
-          "@value": "Center Enchantments",
-          "desc": "Aligns the enchant text to the center of the tooltip."
-        },
-        "stackingProgress": {
-          "@value": "Stacking Progress",
-          "desc": "Enables showing the progress of stacking enchantments"
-        },
-        "ultimateEnchantmentColor": {
-          "@value": "Ultimate Name Color",
-          "desc": "The color of the ultimate enchantment text/background, depending on \"Name Background\""
-        },
-        "normalEnchantmentColor": {
-          "@value": "Normal Name Color",
-          "desc": "The color of normal enchantment text/background, depending on \"Name Background\""
-        },
-        "lockedEnchantmentLevelColor": {
-          "@value": "Locked Level Color",
-          "desc": "The color of the background of the level when the enchantment isn't unlocked."
-        },
-        "normalEnchantmentLevelColor": {
-          "@value": "Normal Level Color",
-          "desc": "The color of the background of the level when the enchantment is unlocked but not maxed."
-        },
-        "maxEnchantmentLevelColor": {
-          "@value": "Max Level Color",
-          "desc": "The color of the background of the level when the enchantment is maxed."
         }
       },
       "farming": {
