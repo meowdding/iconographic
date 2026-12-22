@@ -67,20 +67,6 @@ data object CategoryTags : TooltipFeature() {
                 skipSpace()
             }
         }
-
-        if (!addUntilRarityLine(DataTypes.RARITY() ?: return@withComponentMerger Result.unmodified, isUpgraded = DataTypes.RECOMBOBULATOR() ?: false)) {
-            return@withComponentMerger Result.unmodified
-        }
-
-        // Only remove the spacer infront off the line if other mods add their own lines at the bottom
-        if (originalMerger.index + 1 >= originalMerger.original.size) {
-            while (originalMerger.destination.lastOrNull()?.asComponentOrNull()?.stripped?.isBlank() == true) {
-                originalMerger.destination.removeLastOrNull()
-            }
-        }
-
-        if (!canRead()) return@withComponentMerger Result.unmodified
-        read()
         Result.modified
     }
 }

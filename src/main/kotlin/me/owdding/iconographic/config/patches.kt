@@ -1,6 +1,7 @@
 package me.owdding.iconographic.config
 
 import com.google.gson.JsonObject
+import tech.thatgravyboat.skyblockapi.utils.json.getPath
 
 val configPatches = buildList<(JsonObject) -> JsonObject> {
     add { json ->
@@ -44,6 +45,29 @@ val configPatches = buildList<(JsonObject) -> JsonObject> {
     add { json ->
         val tags = json.getAsJsonObject("tags") ?: JsonObject()
         if (tags.has("dungeonized")) tags.add("categoryModifier", tags.remove("dungeonized"))
+        json
+    }
+    add { it } // our patching logic was wrong apparently? this is to clean up the + 1
+    add { json ->
+        val enchants = json.getPath("visuals.enchants", true)?.asJsonObject ?: JsonObject()
+        val misc = json.getAsJsonObject("misc") ?: JsonObject()
+
+        mapOf(
+            "itemEnchants" to "enabled",
+            "romanEnchant" to "roman",
+            "smallEnchantText" to "smallText",
+            "enchantNameBackground" to "nameBackground",
+            "centerEnchantments" to "center",
+            "stackingProgress" to "stackingProgress",
+            "ultimateEnchantmentColor" to "ultimateNameColor",
+            "normalEnchantmentColor" to "normalNameColor",
+            "lockedEnchantmentLevelColor" to "lockedLevelColor",
+            "normalEnchantmentLevelColor" to "normalLevelColor",
+            "maxEnchantmentLevelColor" to "maxLevelColor",
+        ).forEach { [old, new] ->
+            if (misc.has(old)) enchants.add(new, misc.remove(old))
+        }
+
         json
     }
 }

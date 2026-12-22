@@ -1,11 +1,11 @@
 package me.owdding.iconographic.features
 
+import me.owdding.chroma.gradient.textShader
+import me.owdding.chroma.gradient.util.GradientDirection
+import me.owdding.chroma.gradient.util.GradientShader
 import me.owdding.iconographic.config.categories.visuals.VisualsConfig
 import me.owdding.iconographic.system.RegisterFeature
 import me.owdding.iconographic.system.TooltipFeature
-import me.owdding.lib.rendering.text.builtin.GradientTextShader
-import me.owdding.lib.rendering.text.textShader
-import me.owdding.lib.utils.GradientDirection
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.util.ARGB
@@ -36,9 +36,8 @@ data object ShinyHolographicFeature : TooltipFeature() {
     private fun MutableComponent.modifyColor(parentColor: Int) {
         val currentColor = style.color?.value ?: parentColor
         val lighterColor = ARGB.scaleRGB(currentColor, 3f)
-        textShader = GradientTextShader(
+        textShader = GradientShader(
             colors = listOf(
-                currentColor,
                 lighterColor,
                 currentColor,
                 currentColor,

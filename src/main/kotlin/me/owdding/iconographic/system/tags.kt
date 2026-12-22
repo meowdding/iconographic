@@ -1,17 +1,17 @@
 package me.owdding.iconographic.system
 
+import me.owdding.chroma.gradient.TexturedGradient
+import me.owdding.chroma.gradient.util.GradientDirection
+import me.owdding.chroma.gradient.util.GradientProvider
 import me.owdding.iconographic.Iconographic.id
 import me.owdding.iconographic.font
 import me.owdding.iconographic.utils.chat.ChatUtils
-import me.owdding.lib.rendering.GuiRenderTypes
-import me.owdding.lib.utils.GradientDirection
-import me.owdding.lib.utils.GradientProvider
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ARGB
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.text.Text
 import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.font
 
@@ -42,7 +42,7 @@ data class TextTag private constructor(val text: Component, val color: Int) : To
     val height get() = 13
 
     override fun extract(graphics: GuiGraphicsExtractor, x: Int, y: Int) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, id("tag"), x, y, width - 1, height, color)
+        graphics.blitSprite(GUI_TEXTURED_PIPELINE, id("tag"), x, y, width - 1, height, color)
         graphics.text(font, text, x + 5, y + 2, color)
     }
 }
@@ -61,8 +61,7 @@ data class GradientTextTag private constructor(val text: Component, val gradient
     val height get() = 13
 
     override fun extract(graphics: GuiGraphicsExtractor, x: Int, y: Int) {
-        // TODO: remove direction setting with 4.3.8 after the default direction has been changed to right
-        graphics.blitSprite(GuiRenderTypes.guiTexturedGradient(colors = gradient, speed = 3f, direction = GradientDirection.RIGHT), id("tag"), x, y, width - 1, height, -1)
+        graphics.blitSprite(TexturedGradient.guiTexturedGradient(colors = gradient, speed = 3f), id("tag"), x, y, width - 1, height, -1)
         graphics.text(font, text, x + 5, y + 2, -1)
     }
 }
@@ -80,10 +79,10 @@ data class IdentifierTag private constructor(val identifier: Identifier, val ico
     override fun extract(graphics: GuiGraphicsExtractor, x: Int, y: Int) {
         if (background) {
             // This could be broken
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, id("tag"), x, y, width - 1, height, color)
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, x + 5, y + 2, iconWidth, 10, color)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, id("tag"), x, y, width - 1, height, color)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, identifier, x + 5, y + 2, iconWidth, 10, color)
         } else {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, x, y + (13 - height) / 2, iconWidth, iconHeight, color)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, identifier, x, y + (13 - height) / 2, iconWidth, iconHeight, color)
         }
     }
 }

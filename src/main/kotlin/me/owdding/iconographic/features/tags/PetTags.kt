@@ -1,13 +1,13 @@
 package me.owdding.iconographic.features.tags
 
+import me.owdding.chroma.gradient.textShader
+import me.owdding.chroma.gradient.util.GradientShader
 import me.owdding.iconographic.TooltipLine
 import me.owdding.iconographic.config.categories.tag.TagConfig
 import me.owdding.iconographic.system.RegisterFeature
 import me.owdding.iconographic.system.Result
 import me.owdding.iconographic.system.TooltipFeatureWithContext
 import me.owdding.iconographic.system.TooltipTag
-import me.owdding.lib.rendering.text.builtin.GradientTextShader
-import me.owdding.lib.rendering.text.textShader
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.utils.text.Text
@@ -89,7 +89,7 @@ data object PetTags : TooltipFeatureWithContext<MutableList<TooltipTag>>() {
             context.add(
                 TooltipTag.gradientLiteral(
                     Text.of(modifiedLine) {
-                        textShader = GradientTextShader(colors, speed = 3f)
+                        textShader = GradientShader(colors, speed = 3f)
                     },
                 ) { colors },
             )

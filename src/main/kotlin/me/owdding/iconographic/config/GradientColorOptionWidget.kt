@@ -1,3 +1,4 @@
+//~gui_extraction
 package me.owdding.iconographic.config
 
 import com.google.gson.JsonElement
@@ -20,35 +21,35 @@ import com.teamresourceful.resourcefulconfig.client.components.options.types.col
 import com.teamresourceful.resourcefulconfig.client.components.options.types.color.SaturationBrightnessSelector
 import com.teamresourceful.resourcefulconfig.client.screens.base.CloseableScreen
 import com.teamresourceful.resourcefulconfig.client.screens.base.OverlayScreen
-import com.teamresourceful.resourcefulconfigkt.api.Entry
 import com.teamresourceful.resourcefulconfigkt.api.TransformedEntry
 import com.teamresourceful.resourcefulconfigkt.api.builders.EntriesBuilder
 import earth.terrarium.olympus.client.components.buttons.Button
 import earth.terrarium.olympus.client.utils.ListenableState
+import me.owdding.chroma.gradient.GradientFill.animatedGradient
+import me.owdding.chroma.gradient.PrideShader
+import me.owdding.chroma.gradient.textShader
+import me.owdding.chroma.gradient.util.GradientDirection
+import me.owdding.chroma.gradient.util.GradientProvider
+import me.owdding.chroma.gradient.util.GradientShader
 import me.owdding.iconographic.Iconographic
 import me.owdding.iconographic.config.categories.visuals.VisualsConfig
 import me.owdding.iconographic.generated.IconographicCodecs
 import me.owdding.ktcodecs.GenerateCodec
 import me.owdding.lib.builder.LayoutFactory
-import me.owdding.lib.rendering.GuiRenderTypes.animatedGradient
-import me.owdding.lib.rendering.text.PrideShader
-import me.owdding.lib.rendering.text.builtin.GradientTextShader
-import me.owdding.lib.rendering.text.textShader
-import me.owdding.lib.utils.GradientDirection
-import me.owdding.lib.utils.GradientProvider
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.util.ARGB
 import tech.thatgravyboat.skyblockapi.helpers.McClient
 import tech.thatgravyboat.skyblockapi.helpers.McFont
 import tech.thatgravyboat.skyblockapi.helpers.McScreen
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
+import tech.thatgravyboat.skyblockapi.utils.extentions.toFloatValue
 import tech.thatgravyboat.skyblockapi.utils.extentions.toFormattedName
 import tech.thatgravyboat.skyblockapi.utils.extentions.toIntValue
 import tech.thatgravyboat.skyblockapi.utils.json.Json.readJson
@@ -103,21 +104,18 @@ private class Colors : GradientProvider {
 }
 
 
+// TODO: chroma width option
 class GradientColorOptionWidget(private val getter: Supplier<OptionState>, private val setter: Consumer<OptionState>) : BaseWidget(SIZE, SIZE) {
-    private val provider = Colors()
-
     @GenerateCodec
     data class OptionState(
         val colors: MutableList<Int> = mutableListOf(),
         var direction: GradientDirection = GradientDirection.RIGHT,
         var speed: Int = 1,
+        var width: Float = 1f,
     ) {
         val asJson get() = this.toJson(CODEC).toString()
-        val actualColors
-            get() = when (colors.size) {
-                0, 1 -> colors
-                else -> if (colors.first() != colors.last()) colors.toMutableList().apply { add(colors.first()) } else colors
-            }
+
+        val asGradientShader get() = GradientShader(colors = colors, direction = direction, speed = speed.toFloat(), width = width)
 
         companion object {
             val CODEC: Codec<OptionState> = IconographicCodecs.OptionStateCodec.codec()
@@ -126,10 +124,9 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
         }
     }
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ModSprites.BUTTON, x, y, this.width, this.height)
-        val (actualColors, direction, speed) = this.getter.get()
-        graphics.animatedGradient(x + 1, y + 1, this.width - 2, this.height - 2, speed.toFloat(), direction, provider(actualColors))
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+        graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.BUTTON, x, y, this.width, this.height)
+        graphics.animatedGradient(x + 1, y + 1, this.width - 2, this.height - 2, this.getter.get().asGradientShader)
         this.applyCursor(graphics)
     }
 
@@ -162,6 +159,9 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
         }
         private val speed: ListenableState<Int> = ListenableState.of(data.speed).apply {
             registerListener { widget.setter.accept(data.apply { this.speed = it }) }
+        }
+        private val chromaWidth: ListenableState<Float> = ListenableState.of(data.width).apply {
+            registerListener { widget.setter.accept(data.apply { this.width = it }) }
         }
         private val presetType: ListenableState<PresetType> = ListenableState.of(if (VisualsConfig.skyBlockColor) PresetType.SKYBLOCK_COLORS else PresetType.MC_COLORS)
 
@@ -212,8 +212,9 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                     widget(HueSelector(100, 10, this@PresetsOverlay.colorState))
                     widget(
                         StringOptionWidget(
-                            this@PresetsOverlay.colorState.toRgbHexComponent(),
+                            this@PresetsOverlay.colorState.toRgbHexComponent,
                             { newValue ->
+                                if (newValue == this@PresetsOverlay.colorState.toRgbHexComponent()) return@StringOptionWidget true
                                 val stripped = newValue.trim().removePrefix("#")
                                 if (stripped.length >= 7) return@StringOptionWidget false
 
@@ -276,9 +277,20 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                     )
 
                     widget(
+                        NumberOptionWidget(
+                            this@PresetsOverlay.chromaWidth,
+                            { s -> this@PresetsOverlay.chromaWidth.set(s); true },
+                            String::toFloatValue,
+                            POSITIVE_FLOAT_FILTER,
+                        ).apply {
+                            setTooltip(Tooltip.create(Text.of("Chroma Width", TextColor.GRAY)))
+                        },
+                    )
+
+                    widget(
                         object : AbstractWidget(0, 0, 100, 16, CommonText.EMPTY) {
-                            override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-                                graphics.animatedGradient(x, y, this.width, this.height, speed.get().toFloat(), direction.get(), provider(data.actualColors))
+                            override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+                                graphics.animatedGradient(x, y, this.width, this.height, direction.get(), speed.get().toFloat(), chromaWidth.get(), provider(data.colors))
                             }
 
                             override fun updateWidgetNarration(output: NarrationElementOutput) {}
@@ -301,23 +313,14 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                         PresetGridWidget({ presetType.get().colors }) { presetColors, isShift ->
                             widget.setter.accept(
                                 data.apply {
-                                    val presetColors = presetColors.toMutableList().apply {
-                                        if (last() == first() && this.size > 1) removeLast()
-                                    }
-
                                     if (isShift) {
-                                        if (this.colors.last() == this.colors.first()) {
-                                            val last = if (this.colors.size == 1) this.colors.first() else this.colors.removeLast()
-                                            this.colors.addAll(presetColors)
-                                            this.colors.add(last)
-                                        } else {
-                                            this.colors.addAll(presetColors)
-                                        }
+                                        this.colors.addAll(presetColors)
                                     } else {
                                         this.colors.clear()
                                         this.colors.addAll(presetColors)
                                     }
                                     currentColor = 0
+                                    this@PresetsOverlay.colorState.set(HsbColor.fromRgb(presetColors[0]))
                                 },
                             )
                             rebuildWidgets()
@@ -345,10 +348,10 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             this.height = layout.height + PADDING * 2
         }
 
-        override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
-            super.extractBackground(graphics, mouseX, mouseY, partialTicks)
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ModSprites.ACCENT, this.x, this.y, this.width, this.height)
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ModSprites.BUTTON, this.x + 1, this.y + 1, this.width - 2, this.height - 2)
+        override fun extractBackground(graphics: GuiGraphicsExtractor) {
+            super.extractBackground(graphics)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.ACCENT, this.x, this.y, this.width, this.height)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.BUTTON, this.x + 1, this.y + 1, this.width - 2, this.height - 2)
         }
 
         override fun onClosed(replacement: Screen?) {}
@@ -365,7 +368,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             return false
         }
 
-        fun HsbState.toRgbHexComponent(): () -> String = { '#' + (this.get().toRgba() and 0xFFFFFF).toString(16).padStart(6, '0') }
+        val HsbState.toRgbHexComponent: () -> String get() = { '#' + (this.get().toRgba() and 0xFFFFFF).toString(16).padStart(6, '0') }
     }
 
     private class PresetGridWidget(
@@ -380,12 +383,16 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
             this.height = 6 + rows * size + (rows - 1) * 2
         }
 
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ModSprites.ACCENT, x, y, width, height)
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ModSprites.BUTTON, x + 1, y + 1, width - 2, height - 2)
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.ACCENT, x, y, width, height)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, ModSprites.BUTTON, x + 1, y + 1, width - 2, height - 2)
 
             val presets = presetsSupplier.get()
             val size = (width - 18) / 8
+
+            //? if >= 26.4 {
+            val mouseX = graphics.mouseX()
+            val mouseY = graphics.mouseY()//?}
 
             presets.forEachIndexed { index, [presetColors, name] ->
                 val j = index % 8
@@ -393,7 +400,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
                 val cellX = x + 3 + (j * size) + (2 * j)
                 val cellY = y + 3 + (k * size) + (2 * k)
 
-                graphics.animatedGradient(cellX, cellY, size, size, 5.0f, GradientDirection.RIGHT, presetColors)
+                graphics.animatedGradient(cellX, cellY, size, size, GradientDirection.RIGHT, 4.0f, 1f, presetColors)
                 graphics.outline(cellX, cellY, size, size, 0xFFDDDDDD.toInt())
 
                 if (mouseX >= cellX && mouseX <= cellX + size && mouseY >= cellY && mouseY <= cellY + size) {
@@ -401,7 +408,7 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
 
                     val tooltip = listOf(
                         Text.of(name) {
-                            textShader = GradientTextShader(presetColors)
+                            textShader = GradientShader(presetColors)
                         },
                         Text.of("Click to override.", TextColor.GRAY),
                         Text.of("Shift Click to append.", TextColor.GRAY),
@@ -479,10 +486,6 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
 
         constructor(vararg colors: Pair<Int, String>) : this(colors.map { [a, b] -> GradientProvider { listOf(a, a) } to b })
 
-        private fun toFormattedName(): String {
-            return name.lowercase().split("_").joinToString(" ") { it.replaceFirstChar { char -> char.uppercase() } }
-        }
-
         private val formatted = toFormattedName()
         override fun toString(): String = formatted
     }
@@ -493,5 +496,6 @@ class GradientColorOptionWidget(private val getter: Supplier<OptionState>, priva
         private const val SPACING = 2
 
         val POSITIVE_INTEGER_FILTER: Pattern = Pattern.compile("[0-9]*")
+        val POSITIVE_FLOAT_FILTER: Pattern = Pattern.compile("[0-9]*(?:\\.[0-9]{1,3})?")
     }
 }

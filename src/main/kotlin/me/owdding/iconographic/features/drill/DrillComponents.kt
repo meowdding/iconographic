@@ -13,13 +13,13 @@ import me.owdding.iconographic.system.TooltipFeature
 import me.owdding.iconographic.utils.chat.DisplayColor
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.util.ARGB
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.data.SkyBlockCategory
 import tech.thatgravyboat.skyblockapi.api.datatype.DataTypes
 import tech.thatgravyboat.skyblockapi.api.datatype.getData
 import tech.thatgravyboat.skyblockapi.api.remote.api.SkyBlockId
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import kotlin.math.max
 
 @RegisterFeature
@@ -140,14 +140,14 @@ data object DrillComponents : TooltipFeature() {
 
             val textX = x + textXOffset
 
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, id("drill/background"), x, bgY, bgSize, bgSize, -1)
+            graphics.blitSprite(GUI_TEXTURED_PIPELINE, id("drill/background"), x, bgY, bgSize, bgSize, -1)
 
             val stack = itemStack
             if (stack != null) {
                 graphics.item(stack, iconX, iconY)
             } else {
                 val drawColor = if (isInstalled) type.color else ARGB.opaque(DisplayColor.GRAY)
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, type.id, iconX, iconY, iconSize, iconSize, drawColor)
+                graphics.blitSprite(GUI_TEXTURED_PIPELINE, type.id, iconX, iconY, iconSize, iconSize, drawColor)
             }
 
             graphics.text(font, nameLine.charSequence, textX, y + 4, -1)

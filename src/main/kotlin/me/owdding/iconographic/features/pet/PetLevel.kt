@@ -16,10 +16,10 @@ import me.owdding.iconographic.utils.chat.ChatUtils
 import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.util.ARGB
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.datatype.DataTypes
+import tech.thatgravyboat.skyblockapi.platform.GUI_TEXTURED_PIPELINE
 import tech.thatgravyboat.skyblockapi.utils.extentions.parseFormattedFloat
 import tech.thatgravyboat.skyblockapi.utils.extentions.scissor
 import tech.thatgravyboat.skyblockapi.utils.regex.RegexUtils.findGroup
@@ -86,6 +86,7 @@ data object PetLevel : TooltipFeature() {
             skipSpace()
             extractedLines.add(petLevelLine)
             modified = true
+            if (!hasNext { it.stripped.matches(regex) }) break
         }
 
         if (extractedLines.isNotEmpty()) {
@@ -141,7 +142,7 @@ data object PetLevel : TooltipFeature() {
 
             val titleWidth = titleComponent.width
             graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GUI_TEXTURED_PIPELINE,
                 id("triangle_up"),
                 x + (totalWidth - titleWidth) / 2 - 15,
                 y,
@@ -156,7 +157,7 @@ data object PetLevel : TooltipFeature() {
             XP BAR
              */
             graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GUI_TEXTURED_PIPELINE,
                 id("triangle_down"),
                 x + 5,
                 y + 15,
@@ -169,7 +170,7 @@ data object PetLevel : TooltipFeature() {
 
             graphics.scissor((x + 11)..(x + (totalWidth - 11) * progress).roundToInt(), (y - 20)..(y + 30)) {
                 graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GUI_TEXTURED_PIPELINE,
                     if (this.isMaxed) id("progress_bar/max") else id("progress_bar/bar"),
                     x + 11,
                     y + 18,

@@ -1,10 +1,12 @@
 package me.owdding.iconographic.features
 
+import me.owdding.chroma.gradient.textShader
 import me.owdding.iconographic.ExtractableTooltipLine
 import me.owdding.iconographic.Iconographic.id
 import me.owdding.iconographic.TooltipLine
 import me.owdding.iconographic.config.GradientColorOptionWidget
 import me.owdding.iconographic.config.categories.misc.MiscConfig
+import me.owdding.iconographic.config.categories.visuals.EnchantsConfig
 import me.owdding.iconographic.font
 import me.owdding.iconographic.system.RegisterFeature
 import me.owdding.iconographic.system.Result
@@ -12,8 +14,6 @@ import me.owdding.iconographic.system.TooltipFeature
 import me.owdding.iconographic.utils.RemoteStrings
 import me.owdding.iconographic.utils.chat.DisplayColor
 import me.owdding.ktmodules.Module
-import me.owdding.lib.rendering.text.builtin.GradientTextShader
-import me.owdding.lib.rendering.text.textShader
 import me.owdding.lib.repo.EnchantmentRepoData
 import me.owdding.lib.utils.strings.StringGroup.Companion.resolve
 import net.minecraft.client.gui.Font
@@ -40,7 +40,7 @@ import java.util.*
 @Module
 @RegisterFeature
 data object ItemEnchants : TooltipFeature() {
-    override val enabled: Boolean get() = MiscConfig.itemEnchants
+    override val enabled: Boolean get() = EnchantsConfig.enabled
     override val priority: Int = 15
 
     private val group = RemoteStrings.resolve()
@@ -114,22 +114,22 @@ data object ItemEnchants : TooltipFeature() {
             nameColor = getEnchantmentNameColor(),
             level = level,
             levelColor = when {
-                !unlocked -> MiscConfig.lockedEnchantmentLevelColor
-                isMaxed -> MiscConfig.maxEnchantmentLevelColor
-                else -> MiscConfig.normalEnchantmentLevelColor
+                !unlocked -> EnchantsConfig.lockedLevelColor
+                isMaxed -> EnchantsConfig.maxLevelColor
+                else -> EnchantsConfig.normalLevelColor
             },
-            roman = MiscConfig.romanEnchant,
+            roman = EnchantsConfig.roman,
             stackingProgress = stackingProgress,
         )
 
         private fun getEnchantmentNameColor(): GradientColorOptionWidget.OptionState {
             return if (ultimate) {
-                MiscConfig.ultimateEnchantmentColor
+                EnchantsConfig.ultimateNameColor
             } else {
                 when {
-                    !unlocked -> MiscConfig.lockedEnchantmentColor
-                    isMaxed -> MiscConfig.maxEnchantmentColor
-                    else -> MiscConfig.normalEnchantmentColor
+                    !unlocked -> EnchantsConfig.lockedNameColor
+                    isMaxed -> EnchantsConfig.maxNameColor
+                    else -> EnchantsConfig.normalNameColor
                 }
             }
         }
@@ -156,7 +156,7 @@ data object ItemEnchants : TooltipFeature() {
             var currentY = y + BORDER - 4
             lines.forEach { line ->
                 val lineWidth = line.sumOf { font.width(it) } + (line.size - 1) * HORIZONTAL_PADDING + 2 * BORDER
-                var currentX = if (MiscConfig.centerEnchantments) x + (totalWidth / 2) - (lineWidth / 2) else x + BORDER
+                var currentX = if (EnchantsConfig.center) x + (totalWidth / 2) - (lineWidth / 2) else x + BORDER
                 for (enchant in line) {
                     graphics.text(font, enchant, currentX, currentY, -1)
                     currentX += font.width(enchant) + HORIZONTAL_PADDING
@@ -176,7 +176,7 @@ data object ItemEnchants : TooltipFeature() {
     const val HORIZONTAL_PADDING = 3
     const val VERTICAL_PADDING = 2
     const val BORDER = 2
-    val height get() = if (MiscConfig.smallEnchantText) 9 else 11
+    val height get() = if (EnchantsConfig.smallText) 9 else 11
 
     const val OPEN_TAG = "\uE900\uE910"
     val TAG_MAP = TreeMap(
@@ -240,7 +240,7 @@ data object ItemEnchants : TooltipFeature() {
 
     val smallFont = FontDescription.Resource(id("enchantment_tags_mc5"))
     val normalFont = FontDescription.Resource(id("enchantment_tags"))
-    fun font() = if (MiscConfig.smallEnchantText) smallFont else normalFont
+    fun font() = if (EnchantsConfig.smallText) smallFont else normalFont
 
     fun fromLevelAndName(
         enchantmentName: String,
@@ -253,7 +253,7 @@ data object ItemEnchants : TooltipFeature() {
         val levelTag = tagFromLevel(level, levelColor, roman)
         val stackingProgress = tagFromStackingProgress(stackingProgress)
 
-        if (!MiscConfig.enchantNameBackground) {
+        if (!EnchantsConfig.nameBackground) {
             return Text.of(enchantmentName) {
                 withStyle(Style.EMPTY.withFont(font()))
                 applyGradientConfig(nameColor)
@@ -302,17 +302,17 @@ data object ItemEnchants : TooltipFeature() {
     }
 
     private fun MutableComponent.applyGradientConfig(state: GradientColorOptionWidget.OptionState) {
-        if (state.actualColors.size > 1) {
-            textShader = GradientTextShader({ state.actualColors }, state.direction, state.speed.toFloat())
-        } else {
-            color = state.colors.first()
+        when (state.colors.size) {
+            0 -> color = DisplayColor.BLACK
+            1 -> color = state.colors.first()
+            else -> textShader = state.asGradientShader
         }
     }
 
     // TODO: custom colors
     fun tagFromStackingProgress(progress: String?): Component? {
-        if (progress == null || !MiscConfig.stackingProgress) return null
-        val shouldBackground = MiscConfig.enchantNameBackground
+        if (progress == null || !EnchantsConfig.stackingProgress) return null
+        val shouldBackground = EnchantsConfig.nameBackground
         val textColor = if (shouldBackground) DisplayColor.WHITE else DisplayColor.DARK_GRAY
 
         val innerText = Component.literal(progress)
