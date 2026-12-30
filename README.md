@@ -26,4 +26,4 @@ You can configure all features to how you like it using the config at `/iconogra
 As Minecraft's system is limited, other mods need to add their own compatibility with Iconographic
 to have their Tooltips be rendered with Iconographic applied.
 
-Are you a mod dev trying to add compatibility? Read [here](COMPATABILITY.md).
+Are you a mod dev trying to add compatibility? Read [here](COMPATIBILITY.md).
