@@ -1,7 +1,6 @@
-import jdk.jfr.internal.JVM.exclude
-import jdk.jfr.internal.JVM.include
-import org.gradle.api.internal.tasks.testing.junit.JUnitTestEventAdapter.className
-import org.gradle.declarative.dsl.schema.FqName.Empty.packageName
+import org.gradle.kotlin.dsl.withType
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.io.ByteArrayOutputStream
 
 plugins {
@@ -47,6 +46,18 @@ kotlin {
     }
 }
 
+tasks.withType<KotlinCompile>().configureEach {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_25)
+        optIn.add("kotlin.time.ExperimentalTime")
+
+        freeCompilerArgs.addAll(
+            "-Xnullability-annotations=@org.jspecify.annotations:warn",
+            "-Xwhen-guards",
+            "-Xname-based-destructuring=complete"
+        )
+    }
+}
 
 val gitRef = tasks.register<Exec>("gitRef") {
     outputs.upToDateWhen { false }
